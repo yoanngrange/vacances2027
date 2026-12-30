@@ -1,0 +1,45 @@
+document.getElementById("barre").innerHTML = barre("accueil");
+document.getElementById("pied").innerHTML = pied();
+
+const votes = lireVotes();
+
+document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
+  const s = v.stats;
+  const score = scoreVoyage(v.id, votes);
+  return `<a class="voyage-carte" href="voyage.html?id=${v.id}">
+    <div class="tete" style="background:${v.couleur}">
+      <div class="gros">${v.emoji}</div>
+      <div><h3>${esc(v.nom)}</h3><div class="pays">${v.pays.join(" · ")}</div></div>
+    </div>
+    <div class="corps">
+      <p>${esc(v.accroche)}</p>
+      <div class="chips">
+        <span class="chip ${classeBudget(v.total)}">💶 <b>${euros(v.total)}</b></span>
+        <span class="chip">🛣️ ${km(s.km)}</span>
+        <span class="chip">⛺ ${s.nb_etapes} étapes</span>
+        <span class="chip">🏔️ campings à ${s.alt_moy.toLocaleString("fr-FR")} m en moyenne</span>
+        <span class="chip">${"🌡️".repeat(v.chaleur)} ${chaleurMot(v.chaleur)}</span>
+        ${score ? `<span class="chip">❤️ ${score}</span>` : ""}
+      </div>
+    </div>
+  </a>`;
+}).join("");
+
+const carte = fondCarte("carte-globale");
+const groupe = [];
+V.voyages.forEach((v) => {
+  const ligne = tracerVoyage(carte, v, { weight: 4 });
+  ligne.bindTooltip(`${v.emoji} ${v.nom}`, { sticky: true });
+  ligne.on("click", () => (location.href = `voyage.html?id=${v.id}`));
+  ligne.on("mouseover", () => ligne.setStyle({ weight: 8 }));
+  ligne.on("mouseout", () => ligne.setStyle({ weight: 4 }));
+  groupe.push(ligne);
+});
+L.marker([V.depart.lat, V.depart.lon], {
+  icon: L.divIcon({ className: "", html: '<div class="num-marqueur maison">🏠</div>', iconSize: [30, 30], iconAnchor: [15, 15] }),
+}).addTo(carte).bindTooltip("Nantes : départ et retour");
+carte.fitBounds(L.featureGroup(groupe).getBounds(), { padding: [20, 20] });
+
+document.getElementById("legende").innerHTML = V.voyages
+  .map((v) => `<a href="voyage.html?id=${v.id}"><i style="background:${v.couleur}"></i>${v.emoji} ${esc(v.nom)}</a>`)
+  .join("");
