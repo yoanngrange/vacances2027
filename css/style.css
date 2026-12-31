@@ -171,7 +171,7 @@ tr.total td { font-size: 19px; font-weight: 800; border-bottom: none; }
 .votes { display: flex; flex-direction: column; gap: 6px; }
 .vote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; font-size: 13px; color: var(--doux); }
 .vote span.qui { width: 100%; font-weight: 600; }
-.vote button { border: none; background: none; font-size: 19px; cursor: pointer; padding: 0 1px; filter: grayscale(1); opacity: .35; }
+.vote button { border: none; background: none; font-size: 17px; cursor: pointer; padding: 0 1px; filter: grayscale(1); opacity: .35; }
 .vote button.on { filter: none; opacity: 1; }
 .score { font-size: 22px; font-weight: 800; }
 .note-bas { margin-top: 18px; color: var(--doux); font-size: 15px; }

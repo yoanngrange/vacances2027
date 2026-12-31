@@ -38,7 +38,7 @@ const LIGNES = [
   { nom: "👎 Moins bien", html: (v) => `<ul>${v.moins.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
   { section: "Les votes" },
   { nom: "Vos cœurs", html: (v) => `<div class="votes" data-id="${v.id}">${VOTANTS.map((p) => `
-      <div class="vote" data-qui="${p.id}"><span class="qui">${p.nom}${p.coeff !== 1 ? ` <small>(× ${scoreTxt(p.coeff)})</small>` : ""}</span>${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" title="${n} cœur${n > 1 ? "s" : ""}">❤️</button>`).join("")}</div>`).join("")}</div>` },
+      <div class="vote" data-qui="${p.id}"><span class="qui">${p.nom}</span>${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" title="${n} cœur${n > 1 ? "s" : ""}">❤️</button>`).join("")}</div>`).join("")}</div>` },
   { nom: "Total des cœurs", html: (v) => `<span class="score" data-score="${v.id}">0</span>`, id: "scores" },
 ];
 
