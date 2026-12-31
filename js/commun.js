@@ -39,7 +39,7 @@ function barre(actif) {
 }
 
 function pied() {
-  return `<div class="pied">Du ${"dimanche 8"} au dimanche 29 août 2027, 21 nuits, au départ de Nantes. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap.
+  return `<div class="pied">Du ${"dimanche 8"} au dimanche 29 août 2027, 21 nuits, au départ de Nantes. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap. Photos libres de Wikimedia Commons, prises près de chaque étape (auteur et licence affichés en cliquant sur une photo).
   Prix trouvés en ligne fin 2026 : ceux marqués <span class="estime">estimé</span> sont à confirmer. Données générées le ${esc(V.genere)}.</div>`;
 }
 
@@ -65,4 +65,42 @@ function fondCarte(div, options = {}) {
 function tracerVoyage(carte, v, style = {}) {
   const lignes = v.etapes.map((e) => e.geom).concat([v.retour.geom]);
   return L.polyline(lignes, { color: v.couleur, weight: 5, opacity: 0.85, ...style }).addTo(carte);
+}
+
+// Visionneuse de photos (plein écran, flèches du clavier)
+function galerie(photos, cle) {
+  if (!photos || !photos.length) return "";
+  return `<div class="galerie">${photos.map((p, i) => `<button data-galerie="${cle}" data-i="${i}" title="${esc(p.nom)}"><img loading="lazy" src="${esc(p.petit)}" alt="${esc(p.nom)}"></button>`).join("")}</div>`;
+}
+function activerVisionneuse(albums) {
+  const v = document.createElement("div");
+  v.id = "visionneuse";
+  v.innerHTML = `<button class="fermer" title="Fermer (Échap)">✕</button><button class="fleche prec" title="Précédente">‹</button><img alt=""><div class="legende-photo"></div><button class="fleche suiv" title="Suivante">›</button>`;
+  document.body.appendChild(v);
+  let album = [], i = 0;
+  const montrer = () => {
+    const p = album[i];
+    v.querySelector("img").src = p.grand;
+    v.querySelector(".legende-photo").innerHTML = `${esc(p.etape || "")}${p.etape ? " · " : ""}${esc(p.nom)}<br>
+      <small>Photo : ${esc(p.auteur)} · ${esc(p.licence)} · <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${i + 1}/${album.length}</small>`;
+  };
+  const fermer = () => v.classList.remove("ouvert");
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-galerie]");
+    if (!b) return;
+    album = albums[b.dataset.galerie];
+    i = +b.dataset.i;
+    montrer();
+    v.classList.add("ouvert");
+  });
+  v.querySelector(".prec").onclick = () => { i = (i - 1 + album.length) % album.length; montrer(); };
+  v.querySelector(".suiv").onclick = () => { i = (i + 1) % album.length; montrer(); };
+  v.querySelector(".fermer").onclick = fermer;
+  v.addEventListener("click", (ev) => { if (ev.target === v) fermer(); });
+  document.addEventListener("keydown", (ev) => {
+    if (!v.classList.contains("ouvert")) return;
+    if (ev.key === "Escape") fermer();
+    if (ev.key === "ArrowLeft") v.querySelector(".prec").click();
+    if (ev.key === "ArrowRight") v.querySelector(".suiv").click();
+  });
 }

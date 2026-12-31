@@ -16,6 +16,7 @@ import urllib.request
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import voyages_src as S  # noqa: E402
+import photos as P  # noqa: E402
 
 CACHE = os.path.join(ICI, "cache")
 SORTIE = os.path.join(ICI, "..", "data", "voyages.js")
@@ -73,6 +74,9 @@ def simplifier(pts, tol=0.003):
     return [[round(p[1], 4), round(p[0], 4)] for p, g in zip(pts, garde) if g]  # -> [lat, lon]
 
 
+LANGUES = {"FR": ("fr", "en"), "CH": ("de", "fr", "en"), "IT": ("it", "en", "de"), "ES": ("es", "en"), "GB": ("en",),
+           "NL": ("nl", "en"), "BE": ("nl", "en"), "DE": ("de", "en"), "AT": ("de", "en"), "DK": ("da", "en"), "CZ": ("cs", "en"), "SK": ("sk", "en")}
+
 JOURS_FR = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS_FR = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 
@@ -109,6 +113,7 @@ def construire(v):
             "arrivee": arrivee.isoformat(), "depart": depart.isoformat(),
             "dates_txt": date_fr(arrivee) if e["nuits"] == 1 else f"du {date_fr(arrivee)} au {date_fr(depart - dt.timedelta(days=1))}",
             "km": km, "min": mn, "geom": simplifier(r["geom"]),
+            "photos": P.photos(e["lat"], e["lon"], tuple(S.PHOTOS_Q.get(e["nom"], ())), LANGUES.get(e["pays"], ("en",))),
         })
         precedent = e
         jour = depart
@@ -140,11 +145,13 @@ def construire(v):
     entre = [e["km"] for e in etapes[1:]] if v["etapes"][0]["nuits"] > 1 or True else []
     # étapes "longues" = celles qui dépassent 150 km hors jours de grand trajet (aller/retour)
     grands = {0, len(jours_route) - 1}
-    if v["id"] in ("ecosse", "danemark", "slovaquie", "italie"):
+    if v["id"] in ("ecosse", "italie"):
         grands |= {1, len(jours_route) - 2}  # 2 jours de route à l'aller et au retour
-    if v["id"] in ("danemark", "italie"):
-        grands -= {len(jours_route) - 2}  # retour en 1 jour depuis la dernière étape
-    if v["id"] == "italie":
+    if v["id"] == "danemark":
+        grands = {0, len(jours_route) - 2, len(jours_route) - 1}  # aller en 1 jour, retour en 2
+    if v["id"] == "boheme":
+        grands = {0, 1, len(jours_route) - 2, len(jours_route) - 1}  # aller et retour en 2 jours
+    if v["id"] in ("italie", "baviere"):
         grands = {0, 1, len(jours_route) - 2, len(jours_route) - 1}
     depassements = [{"etape": (etapes[i]["nom"] if i < len(etapes) else "Retour"), "km": k} for i, k in enumerate(jours_route) if i not in grands and k > 150]
     alts = [e["camping"]["alt"] for e in v["etapes"]]

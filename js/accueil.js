@@ -3,6 +3,14 @@ document.getElementById("pied").innerHTML = pied();
 
 const votes = lireVotes();
 
+// Trois photos prises à des étapes différentes du voyage
+function apercu(v) {
+  const et = v.etapes.filter((e) => e.photos && e.photos.length);
+  if (et.length < 3) return "";
+  const pick = [et[1], et[Math.floor(et.length / 2)], et[et.length - 2]];
+  return `<div class="apercu">${pick.map((e) => `<img loading="lazy" src="${esc(e.photos[0].petit)}" alt="${esc(e.nom)}" title="${esc(e.nom)}">`).join("")}</div>`;
+}
+
 document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
   const s = v.stats;
   const score = scoreVoyage(v.id, votes);
@@ -11,6 +19,7 @@ document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
       <div class="gros">${v.emoji}</div>
       <div><h3>${esc(v.nom)}</h3><div class="pays">${v.pays.join(" · ")}</div></div>
     </div>
+    ${apercu(v)}
     <div class="corps">
       <p>${esc(v.accroche)}</p>
       <div class="chips">

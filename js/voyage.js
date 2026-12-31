@@ -32,6 +32,10 @@ function trajet(i, kmv, min, cols) {
     ${long ? ' · <span class="alerte">plus de 150 km</span>' : ""}</div>`;
 }
 
+// Photo du bandeau : la meilleure photo d'une étape du milieu du voyage
+const avecPhotos = v.etapes.filter((e) => e.photos && e.photos.length);
+const photoBandeau = avecPhotos.length ? avecPhotos[Math.floor(avecPhotos.length / 2)].photos[0].grand : null;
+
 const etapesHtml = v.etapes.map((e, i) => `
   ${trajet(i, e.km, e.min, e.cols)}
   <div class="etape" id="etape-${e.n}">
@@ -50,6 +54,7 @@ const etapesHtml = v.etapes.map((e, i) => `
         </dl>
       </div>
       ${e.attention ? `<div class="attention">⚠️ ${esc(e.attention)}</div>` : ""}
+      ${galerie(e.photos, "e" + e.n)}
     </div>
   </div>`).join("");
 
@@ -82,7 +87,7 @@ const infosHtml = Object.entries(v.infos)
   .join("");
 
 document.getElementById("app").innerHTML = `
-  <div class="bandeau" style="background:${v.couleur}">
+  <div class="bandeau ${photoBandeau ? "photo" : ""}" style="background-color:${v.couleur};${photoBandeau ? `background-image:url('${photoBandeau}')` : ""}">
     <div class="page">
       <h1><span>${v.emoji}</span>${esc(v.nom)}</h1>
       <p>${esc(v.accroche)}</p>
@@ -177,3 +182,7 @@ Object.values(parLieu).forEach((liste) => {
   });
 });
 carte.fitBounds(ligne.getBounds(), { padding: [30, 30] });
+
+const albums = {};
+v.etapes.forEach((e) => (albums["e" + e.n] = (e.photos || []).map((p) => ({ ...p, etape: `${e.n}. ${e.nom}` }))));
+activerVisionneuse(albums);
