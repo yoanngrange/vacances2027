@@ -38,7 +38,7 @@ const LIGNES = [
   { nom: "👎 Moins bien", html: (v) => `<ul>${v.moins.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
   { section: "Les votes" },
   { nom: "Vos cœurs", html: (v) => `<div class="votes" data-id="${v.id}">${VOTANTS.map((p) => `
-      <div class="vote" data-qui="${p.id}"><span class="qui">${p.nom}</span>${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" title="${n} cœur${n > 1 ? "s" : ""}">❤️</button>`).join("")}</div>`).join("")}</div>` },
+      <div class="vote" data-qui="${p.id}"><span class="qui">${p.nom}${p.coeff !== 1 ? ` <small>(× ${scoreTxt(p.coeff)})</small>` : ""}</span>${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" title="${n} cœur${n > 1 ? "s" : ""}">❤️</button>`).join("")}</div>`).join("")}</div>` },
   { nom: "Total des cœurs", html: (v) => `<span class="score" data-score="${v.id}">0</span>`, id: "scores" },
 ];
 
@@ -78,25 +78,42 @@ function majVotes() {
   const max = Math.max(...scores);
   VS.forEach((v, i) => {
     const el = document.querySelector(`[data-score="${v.id}"]`);
-    el.textContent = scores[i] + (max > 0 && scores[i] === max ? " 🏆" : "");
+    el.textContent = scoreTxt(scores[i]) + (max > 0 && scores[i] === max ? " 🏆" : "");
     el.parentElement.className = max > 0 && scores[i] === max ? "meilleur" : "";
   });
 }
 
+function etat(txt, erreur = false) {
+  const el = document.getElementById("etat-votes");
+  if (el) { el.textContent = txt; el.style.color = erreur ? "var(--rouge, #c92a2a)" : ""; }
+}
+
 dessiner();
 majVotes();
-document.getElementById("tableau").addEventListener("click", (ev) => {
+if (EN_LIGNE) {
+  etat("Chargement des votes…");
+  chargerVotesEnLigne().then(() => { majVotes(); etat("Votes partagés : tout le monde voit les mêmes."); })
+    .catch(() => etat("Impossible de charger les votes en ligne (votes de ce navigateur affichés).", true));
+  // rafraîchir quand on revient sur l'onglet
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) chargerVotesEnLigne().then(majVotes).catch(() => {}); });
+}
+document.getElementById("tableau").addEventListener("click", async (ev) => {
   const b = ev.target.closest(".vote button");
   if (!b) return;
   const id = b.closest(".votes").dataset.id;
   const qui = b.closest(".vote").dataset.qui;
-  const votes = lireVotes();
-  votes[id] = votes[id] || {};
   const n = +b.dataset.n;
-  votes[id][qui] = votes[id][qui] === n ? 0 : n; // recliquer sur le même cœur l'enlève
-  ecrireVotes(votes);
-  majVotes();
+  const avant = (lireVotes()[id] || {})[qui] || 0;
+  const nouveau = avant === n ? 0 : n; // recliquer sur le même cœur l'enlève
+  const local = lireVotes(); local[id] = local[id] || {}; local[id][qui] = nouveau;
+  ecrireVotes(local); majVotes(); // affichage immédiat
+  if (!EN_LIGNE) return;
+  etat("Enregistrement…");
+  try { await changerVote(id, qui, nouveau); majVotes(); etat("Vote enregistré pour tout le monde ✔"); }
+  catch { etat("Vote non enregistré en ligne (pas de connexion ?). Réessaie.", true); }
 });
-document.getElementById("raz").addEventListener("click", () => {
-  if (confirm("Effacer tous les votes ?")) { ecrireVotes({}); majVotes(); }
+document.getElementById("raz").addEventListener("click", async () => {
+  if (!confirm(EN_LIGNE ? "Effacer tous les votes, pour tout le monde ?" : "Effacer tous les votes ?")) return;
+  ecrireVotes({}); majVotes();
+  try { await envoyerVotesEnLigne({}); } catch { etat("Remise à zéro non enregistrée en ligne.", true); }
 });

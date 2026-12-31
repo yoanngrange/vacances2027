@@ -19,7 +19,13 @@ EXCLURE = re.compile(
     r"rathaus|mairie|municipio|school|école|hotel|hôtel|parking|tunnel|construction|baustelle|"
     r"\d{3,}px|ausweis|flag|drapeau|bandiera|insect|spider|beetle|moth|butterfly|fungus|mushroom|"
     r"orchid|flower|fleur|blume|fiore|macro|dsc_?\d+$|img_?\d+$|tank|panzer|jeep|militar|military|soldat|"
-    r"denkmal|monument|kriegs|war\b|guerre|cemetery|friedhof|cimeti|^p\d{5,}|apartment|appartment|wohnung)",
+    r"denkmal|monument|kriegs|war\b|guerre|cemetery|friedhof|cimeti|^p\d{5,}|apartment|appartment|wohnung|"
+    r"satellit|sentinel|landsat|copernicus|from space|space station|\biss\d|nasa|astronaut|earth observation|orbit|"
+    r"vélo|\bvelo|bike|bicycl|fahrrad|cycling|cyclist|radweg|motorbike|motorcycle|motorrad|\bmoto\b|"
+    r"voiture|\bcars\b|vehicle|véhicule|fahrzeug|automobil|oldtimer|vintage car|classic car|rally|camion|\blkw\b|\bpkw\b|"
+    r"volkswagen|porsche|mercedes|skoda|citroën|peugeot|renault|\bvw\b|traffic|verkehr|"
+    r"\brail|railway|railroad|eisenbahn|ferrovia|ferrocarril|lokomotiv|steam|dampf|jacobite|\btram|straßenbahn|"
+    r"buses|autobus|postauto|postbus|ferry|fähre|traghetto|aircraft|airplane|avion|flugzeug|helicop)",
     re.I,
 )
 BONUS = re.compile(r"(lac|lake|see|lago|glacier|gletscher|ghiacciaio|panorama|vue|view|blick|vista|"
@@ -95,7 +101,7 @@ def _candidats(titres):
 
 
 def photos(lat, lon, requetes=(), langues=("en",), n_max=10, rayon=10000):
-    cle = hashlib.sha1(f"v5 {lat:.4f},{lon:.4f},{n_max},{rayon},{'|'.join(requetes)}".encode()).hexdigest()[:16]
+    cle = hashlib.sha1(f"v6 {lat:.4f},{lon:.4f},{n_max},{rayon},{'|'.join(requetes)}".encode()).hexdigest()[:16]
     chemin = os.path.join(CACHE, "photos_" + cle + ".json")
     if os.path.exists(chemin):
         return json.load(open(chemin))

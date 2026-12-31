@@ -3,9 +3,10 @@ const V = window.VACANCES;
 const BUDGET_MAX = 2500;
 const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
 const VOTANTS = [
-  { id: "grand", nom: "13 ans" },
-  { id: "petit", nom: "9 ans" },
-  { id: "parent", nom: "Parent" },
+  { id: "grand", nom: "Valentin", coeff: 1 },
+  { id: "petit", nom: "Héloïse", coeff: 1 },
+  { id: "parent", nom: "Yoann", coeff: 1 },
+  { id: "marie", nom: "Marie", coeff: 0.2 },
 ];
 
 const euros = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
@@ -43,13 +44,44 @@ function pied() {
   Prix trouvés en ligne fin 2026 : ceux marqués <span class="estime">estimé</span> sont à confirmer. Données générées le ${esc(V.genere)}.</div>`;
 }
 
-// Votes (gardés dans ce navigateur)
+// Votes : partagés en ligne (fichier JSON sur jsonbin.io) si configuré, sinon gardés dans ce navigateur
+const VOTES_EN_LIGNE = { bin: "6b369a3620bef432c7511a47", cle: "$2a$10$e/3wNcfJTl2CldCDLKISJuQlYrAaHS501l/j0EsGaqjAJKfc6IFiq" }; // identifiant du bin et clé d'accès jsonbin.io (lecture + écriture)
+const EN_LIGNE = !!(VOTES_EN_LIGNE.bin && VOTES_EN_LIGNE.cle);
+const URL_BIN = `https://api.jsonbin.io/v3/b/${VOTES_EN_LIGNE.bin}`;
+
 function lireVotes() {
   try { return JSON.parse(localStorage.getItem("vacances2027-votes") || "{}"); } catch { return {}; }
 }
 function ecrireVotes(v) { localStorage.setItem("vacances2027-votes", JSON.stringify(v)); }
+
+async function chargerVotesEnLigne() {
+  if (!EN_LIGNE) return lireVotes();
+  const r = await fetch(URL_BIN + "/latest", { headers: { "X-Access-Key": VOTES_EN_LIGNE.cle, "X-Bin-Meta": "false" }, cache: "no-store" });
+  if (!r.ok) throw new Error("jsonbin " + r.status);
+  const votes = await r.json();
+  ecrireVotes(votes || {});
+  return votes || {};
+}
+async function envoyerVotesEnLigne(votes) {
+  if (!EN_LIGNE) return;
+  const r = await fetch(URL_BIN, { method: "PUT", headers: { "Content-Type": "application/json", "X-Access-Key": VOTES_EN_LIGNE.cle }, body: JSON.stringify({ ...votes, maj: new Date().toISOString() }) }); // jamais vide : jsonbin refuse un bin vide
+  if (!r.ok) throw new Error("jsonbin " + r.status);
+}
+// Change un seul vote en repartant de la dernière version en ligne (pour ne pas écraser les votes des autres)
+async function changerVote(id, qui, n) {
+  let votes = lireVotes();
+  try { votes = await chargerVotesEnLigne(); } catch (e) { console.warn(e); }
+  votes[id] = votes[id] || {};
+  votes[id][qui] = n;
+  ecrireVotes(votes);
+  await envoyerVotesEnLigne(votes);
+  return votes;
+}
 function scoreVoyage(id, votes = lireVotes()) {
-  return VOTANTS.reduce((s, p) => s + ((votes[id] || {})[p.id] || 0), 0);
+  const s = VOTANTS.reduce((s, p) => s + ((votes[id] || {})[p.id] || 0) * p.coeff, 0);
+  return Math.round(s * 10) / 10; // ex. 12,6 avec le coefficient 0,2
+}
+function scoreTxt(n) { return n.toLocaleString("fr-FR");
 }
 
 function fondCarte(div, options = {}) {
