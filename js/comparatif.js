@@ -83,17 +83,17 @@ function majVotes() {
   });
 }
 
-function etat(txt, erreur = false) {
+// message affiché sous le tableau uniquement en cas de problème (vide sinon)
+function erreurVotes(txt) {
   const el = document.getElementById("etat-votes");
-  if (el) { el.textContent = txt; el.style.color = erreur ? "var(--rouge, #c92a2a)" : ""; }
+  el.textContent = txt; el.style.color = "var(--rouge, #c92a2a)";
 }
 
 dessiner();
 majVotes();
 if (EN_LIGNE) {
-  etat("Chargement des votes…");
-  chargerVotesEnLigne().then(() => { majVotes(); etat("Votes partagés : tout le monde voit les mêmes."); })
-    .catch(() => etat("Impossible de charger les votes en ligne (votes de ce navigateur affichés).", true));
+  chargerVotesEnLigne().then(majVotes)
+    .catch(() => erreurVotes("Impossible de charger les votes en ligne (votes de ce navigateur affichés)."));
   // rafraîchir quand on revient sur l'onglet
   document.addEventListener("visibilitychange", () => { if (!document.hidden) chargerVotesEnLigne().then(majVotes).catch(() => {}); });
 }
@@ -108,12 +108,6 @@ document.getElementById("tableau").addEventListener("click", async (ev) => {
   const local = lireVotes(); local[id] = local[id] || {}; local[id][qui] = nouveau;
   ecrireVotes(local); majVotes(); // affichage immédiat
   if (!EN_LIGNE) return;
-  etat("Enregistrement…");
-  try { await changerVote(id, qui, nouveau); majVotes(); etat("Vote enregistré pour tout le monde ✔"); }
-  catch { etat("Vote non enregistré en ligne (pas de connexion ?). Réessaie.", true); }
-});
-document.getElementById("raz").addEventListener("click", async () => {
-  if (!confirm(EN_LIGNE ? "Effacer tous les votes, pour tout le monde ?" : "Effacer tous les votes ?")) return;
-  ecrireVotes({}); majVotes();
-  try { await envoyerVotesEnLigne({}); } catch { etat("Remise à zéro non enregistrée en ligne.", true); }
+  try { await changerVote(id, qui, nouveau); majVotes(); erreurVotes(""); }
+  catch { erreurVotes("Vote non enregistré en ligne (pas de connexion ?). Réessaie."); }
 });
