@@ -156,7 +156,8 @@ tr.total td { font-size: 19px; font-weight: 800; border-bottom: none; }
 
 /* Comparatif */
 .compar { margin-top: 26px; overflow: visible; }
-.compar table { table-layout: fixed; font-size: 15px; }
+/* clip et non hidden : hidden empêcherait l'en-tête de rester collé en haut */
+.compar table { table-layout: fixed; font-size: 15px; overflow: visible; overflow: clip; }
 .compar th.critere { width: 170px; background: #faf8f3; color: var(--encre); font-size: 15px; position: sticky; left: 0; }
 .compar thead th { color: #fff; font-size: 16px; vertical-align: bottom; padding: 14px 10px; position: sticky; top: var(--haut-barre); z-index: 2; }
 .compar thead th a { color: #fff; text-decoration: none; }
