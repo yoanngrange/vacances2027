@@ -11,10 +11,9 @@ function apercu(v) {
   return `<div class="apercu">${pick.map((e) => `<img loading="lazy" src="${esc(e.photos[0].petit)}" alt="${esc(e.nom)}" title="${esc(e.nom)}">`).join("")}</div>`;
 }
 
-// Les finalistes d'abord
-const enFinale = (v) => FINALISTES.includes(v.id);
-const ordre = [...V.voyages.filter(enFinale), ...V.voyages.filter((v) => !enFinale(v))];
-document.getElementById("cartes").innerHTML = ordre.map((v) => {
+// Seulement les finalistes du 1er tour
+const VS = FINALISTES.map((id) => V.voyages.find((v) => v.id === id));
+document.getElementById("cartes").innerHTML = VS.map((v) => {
   const s = v.stats;
   const score = voixVoyage(v.id, votes);
   return `<a class="voyage-carte" href="voyage.html?id=${v.id}">
@@ -31,7 +30,6 @@ document.getElementById("cartes").innerHTML = ordre.map((v) => {
         <span class="chip">⛺ ${s.nb_etapes} étapes</span>
         <span class="chip">🏔️ campings à ${s.alt_moy.toLocaleString("fr-FR")} m en moyenne</span>
         <span class="chip">${"🌡️".repeat(v.chaleur)} ${chaleurMot(v.chaleur)}</span>
-        ${enFinale(v) ? '<span class="chip ok">🏅 <b>En finale</b></span>' : ""}
         <span class="chip" data-coeurs="${v.id}"${score ? "" : ' style="display:none"'}>❤️ ${score} voix</span>
       </div>
     </div>
@@ -40,7 +38,7 @@ document.getElementById("cartes").innerHTML = ordre.map((v) => {
 
 const carte = fondCarte("carte-globale");
 const groupe = [];
-V.voyages.forEach((v) => {
+VS.forEach((v) => {
   const ligne = tracerVoyage(carte, v, { weight: 4 });
   ligne.bindTooltip(`${v.emoji} ${v.nom}`, { sticky: true });
   ligne.on("click", () => (location.href = `voyage.html?id=${v.id}`));
@@ -53,7 +51,7 @@ L.marker([V.depart.lat, V.depart.lon], {
 }).addTo(carte).bindTooltip("Nantes : départ et retour");
 carte.fitBounds(L.featureGroup(groupe).getBounds(), { padding: [20, 20] });
 
-document.getElementById("legende").innerHTML = V.voyages
+document.getElementById("legende").innerHTML = VS
   .map((v) => `<a href="voyage.html?id=${v.id}"><i style="background:${v.couleur}"></i>${v.emoji} ${esc(v.nom)}</a>`)
   .join("");
 
