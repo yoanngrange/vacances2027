@@ -11,7 +11,10 @@ function apercu(v) {
   return `<div class="apercu">${pick.map((e) => `<img loading="lazy" src="${esc(e.photos[0].petit)}" alt="${esc(e.nom)}" title="${esc(e.nom)}">`).join("")}</div>`;
 }
 
-document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
+// Les finalistes d'abord
+const enFinale = (v) => FINALISTES.includes(v.id);
+const ordre = [...V.voyages.filter(enFinale), ...V.voyages.filter((v) => !enFinale(v))];
+document.getElementById("cartes").innerHTML = ordre.map((v) => {
   const s = v.stats;
   const score = voixVoyage(v.id, votes);
   return `<a class="voyage-carte" href="voyage.html?id=${v.id}">
@@ -28,6 +31,7 @@ document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
         <span class="chip">⛺ ${s.nb_etapes} étapes</span>
         <span class="chip">🏔️ campings à ${s.alt_moy.toLocaleString("fr-FR")} m en moyenne</span>
         <span class="chip">${"🌡️".repeat(v.chaleur)} ${chaleurMot(v.chaleur)}</span>
+        ${enFinale(v) ? '<span class="chip ok">🏅 <b>En finale</b></span>' : ""}
         <span class="chip" data-coeurs="${v.id}"${score ? "" : ' style="display:none"'}>❤️ ${score} voix</span>
       </div>
     </div>

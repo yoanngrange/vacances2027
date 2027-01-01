@@ -1,7 +1,7 @@
 document.getElementById("barre").innerHTML = barre("comparatif");
 document.getElementById("pied").innerHTML = pied();
 
-const VS = V.voyages;
+const VS = FINALISTES.map((id) => V.voyages.find((v) => v.id === id)); // seulement les finalistes
 const MEDAILLES = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 // Chaque ligne : libellé, fonction d'affichage, et éventuellement une valeur à comparer (sens : "min" ou "max" = meilleur)
@@ -37,9 +37,10 @@ const LIGNES = [
   { section: "Pour choisir" },
   { nom: "👍 Génial", html: (v) => `<ul>${v.plus.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
   { nom: "👎 Moins bien", html: (v) => `<ul>${v.moins.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
-  { section: `Les votes : ${NB_CHOIX} voyages chacun` },
+  { section: "Le 2e tour : un seul voyage chacun" },
+  { nom: "Voix au 1er tour", html: (v) => `<span data-tour1="${v.id}"></span>` },
   ...VOTANTS.map((p) => ({
-    nom: `${p.nom} <span class="compte" data-compte="${p.id}"></span>${p.departage ? "<small>départage les égalités</small>" : ""}`,
+    nom: `${p.nom} ${p.departage ? "<small>départage les égalités</small>" : ""}`,
     html: (v) => `<button class="choix" data-qui="${p.id}" data-id="${v.id}" aria-label="${p.nom} choisit ${esc(v.nom)}">❤️</button>`,
   })),
   { nom: "Voix", html: (v) => `<span class="score" data-voix="${v.id}">0</span>` },
@@ -70,32 +71,37 @@ function dessiner() {
 
 function majVotes() {
   const votes = lireVotes();
-  const manque = [];
   VOTANTS.forEach((p) => {
-    const choix = choixDe(p.id, votes), plein = choix.length >= NB_CHOIX;
-    document.querySelector(`[data-compte="${p.id}"]`).textContent = `${choix.length}/${NB_CHOIX}`;
+    const choix = choixDe(p.id, votes);
     document.querySelectorAll(`.choix[data-qui="${p.id}"]`).forEach((b) => {
       const on = choix.includes(b.dataset.id);
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on);
-      b.disabled = plein && !on;
-      b.title = on ? "Cliquer pour retirer" : plein ? `Déjà ${NB_CHOIX} voyages : en retirer un d'abord` : "Cliquer pour choisir";
+      b.title = on ? "Cliquer pour retirer" : "Cliquer pour choisir";
     });
-    if (!plein) manque.push(`${p.nom} (${NB_CHOIX - choix.length})`);
   });
   const gagnants = podium(votes);
   VS.forEach((v) => {
+    document.querySelector(`[data-tour1="${v.id}"]`).textContent = voixVoyage(v.id, votes, "choix");
     const el = document.querySelector(`[data-voix="${v.id}"]`);
     const g = gagnants.find((x) => x.v.id === v.id);
     el.textContent = voixVoyage(v.id, votes) + (g ? " " + MEDAILLES[g.place] : "");
-    el.parentElement.className = g ? "meilleur" : "";
+    el.parentElement.className = g && g.place === 1 ? "meilleur" : "";
   });
-  document.getElementById("podium").innerHTML = `<h2>${manque.length ? "Le podium provisoire" : "Le podium"} 🏆</h2>
-    ${gagnants.length ? `<div class="marches">${[2, 1, 3].map((n) => `<div class="marche m${n}">
-      ${gagnants.filter((x) => x.place === n).map((x) => `<a href="voyage.html?id=${x.v.id}" style="background:${x.v.couleur}">
-        <span class="gros">${x.v.emoji}</span><b>${esc(x.v.nom)}</b><span>${x.voix} voix${x.departage ? " · départagé par Marie" : ""}</span></a>`).join("")}
-      <div class="socle">${MEDAILLES[n]}</div></div>`).join("")}</div>` : "<p>Il apparaîtra dès le premier choix.</p>"}
-    ${manque.length ? `<p class="manque">Encore des voyages à choisir : ${manque.join(", ")}.</p>` : ""}`;
+  // Une marche par finaliste (le premier au milieu) ; les ex æquo ont la même hauteur et la même médaille
+  // Résultat définitif quand les trois ont voté et qu'un seul voyage est en tête
+  const absents = VOTANTS.filter((p) => !choixDe(p.id, votes).length);
+  const tousVotes = absents.every((p) => p.departage);
+  const premiers = gagnants.filter((x) => x.place === 1);
+  const final = tousVotes && premiers.length === 1;
+  const info = final ? "" : tousVotes ? "Égalité : c'est à Marie de départager !"
+    : `Il manque encore le vote de : ${absents.map((p) => p.nom).join(", ")}.`;
+  document.getElementById("podium").innerHTML = `<h2>${final ? `On part ici : ${esc(premiers[0].v.nom)} ! 🏆` : "Le résultat provisoire"}</h2>
+    ${gagnants.length ? `<div class="marches">${[1, 0, 2].map((i) => gagnants[i]).map((x) => !x ? "<div></div>" : `<div class="marche m${x.place}">
+      <a href="voyage.html?id=${x.v.id}" style="background:${x.v.couleur}">
+        <span class="gros">${x.v.emoji}</span><b>${esc(x.v.nom)}</b><span>${x.voix} voix${x.departage ? " · départagé par Marie" : ""}</span></a>
+      <div class="socle">${MEDAILLES[x.place]}</div></div>`).join("")}</div>` : "<p>Il apparaîtra dès le premier vote.</p>"}
+    ${info ? `<p class="manque">${info}</p>` : ""}`;
 }
 
 // message affiché sous le tableau uniquement en cas de problème (vide sinon)
@@ -114,12 +120,13 @@ if (EN_LIGNE) {
 }
 document.getElementById("tableau").addEventListener("click", async (ev) => {
   const b = ev.target.closest(".choix");
-  if (!b || b.disabled) return;
+  if (!b) return;
   const { qui, id } = b.dataset;
-  const ajouter = !choixDe(qui).includes(id); // recliquer enlève le choix
-  ecrireVotes(appliquerChoix(lireVotes(), qui, id, ajouter)); majVotes(); // affichage immédiat
+  const avant = choixDe(qui);
+  const liste = avant.includes(id) ? [] : [id]; // recliquer enlève le choix, cliquer ailleurs le déplace
+  ecrireVotes(fixerChoix(lireVotes(), qui, liste)); majVotes(); // affichage immédiat
   if (!EN_LIGNE) return;
-  try { await enregistrerChoix(qui, id, ajouter); erreurVotes(""); }
+  try { await enregistrerChoix(qui, liste, avant); erreurVotes(""); }
   catch { erreurVotes("Choix non enregistré en ligne (pas de connexion ?). Réessaie."); }
   majVotes();
 });

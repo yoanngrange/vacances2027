@@ -2,7 +2,9 @@
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
 const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
-const NB_CHOIX = 3; // chacun choisit 3 voyages
+// 2e tour : les 3 voyages retenus au 1er tour (votes.choix), un seul choix par personne (votes.tour2)
+const FINALISTES = ["iberie", "danemark", "italie"];
+const TOUR = "tour2";
 const VOTANTS = [
   { id: "grand", nom: "Valentin" },
   { id: "petit", nom: "Héloïse" },
@@ -72,39 +74,37 @@ async function envoyerVotesEnLigne(votes) {
   const r = await fetch(URL_BIN, { method: "PUT", headers: { "Content-Type": "application/json", "X-Access-Key": VOTES_EN_LIGNE.cle }, body: JSON.stringify({ ...votes, maj: new Date().toISOString() }) }); // jamais vide : jsonbin refuse un bin vide
   if (!r.ok) throw new Error("jsonbin " + r.status);
 }
-// Les choix sont dans votes.choix = { idVotant: [idVoyage, …] } (les anciens cœurs restent à côté, inutilisés)
-function choixDe(qui, votes = lireVotes()) { return (votes.choix || {})[qui] || []; }
-function appliquerChoix(votes, qui, id, ajouter) {
-  const liste = choixDe(qui, votes).filter((x) => x !== id);
-  if (ajouter && liste.length < NB_CHOIX) liste.push(id);
-  votes.choix = { ...votes.choix, [qui]: liste };
+// Les choix sont dans votes[tour] = { idVotant: [idVoyage, …] } ; les votes des tours précédents restent à côté
+function choixDe(qui, votes = lireVotes(), tour = TOUR) { return (votes[tour] || {})[qui] || []; }
+function fixerChoix(votes, qui, liste) {
+  votes[TOUR] = { ...votes[TOUR], [qui]: liste };
   return votes;
 }
 // Enregistre un choix en repartant de la version en ligne (pour ne pas écraser ceux des autres).
 // Les clics rapides passent l'un après l'autre, sinon le second pourrait effacer le premier.
 let fileChoix = Promise.resolve(), choixEnAttente = 0;
-function enregistrerChoix(qui, id, ajouter) {
+function enregistrerChoix(qui, liste, avant) {
   choixEnAttente++;
   const p = fileChoix.then(async () => {
     try {
-      const votes = appliquerChoix(await telechargerVotes(), qui, id, ajouter);
+      const votes = fixerChoix(await telechargerVotes(), qui, liste);
       await envoyerVotesEnLigne(votes);
       if (choixEnAttente === 1) ecrireVotes(votes);
     } catch (e) {
-      ecrireVotes(appliquerChoix(lireVotes(), qui, id, !ajouter)); // pas enregistré : on revient en arrière
+      ecrireVotes(fixerChoix(lireVotes(), qui, avant)); // pas enregistré : on revient en arrière
       throw e;
     } finally { choixEnAttente--; }
   });
   fileChoix = p.catch(() => {});
   return p;
 }
-function voixVoyage(id, votes = lireVotes()) {
-  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes).includes(id)).length;
+function voixVoyage(id, votes = lireVotes(), tour = TOUR) {
+  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes, tour).includes(id)).length;
 }
 // Places 1 à 3 : d'abord les voix, puis le choix de Marie ; si c'est encore égal, même marche du podium
 function podium(votes = lireVotes()) {
   const arbitres = VOTANTS.filter((p) => p.departage);
-  const liste = V.voyages.map((v) => ({
+  const liste = V.voyages.filter((v) => FINALISTES.includes(v.id)).map((v) => ({
     v, voix: voixVoyage(v.id, votes), bonus: arbitres.filter((p) => choixDe(p.id, votes).includes(v.id)).length,
   })).filter((x) => x.voix > 0);
   const devant = (a, b) => a.voix > b.voix || (a.voix === b.voix && a.bonus > b.bonus);
