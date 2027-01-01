@@ -73,7 +73,8 @@ const COMPARER = [
   ["Journées de plus de 400 km", (x) => [...x.etapes, x.retour].filter((e) => e.km > 400).length, (x) => [...x.etapes, x.retour].filter((e) => e.km > 400).length],
   ["Étape la plus longue sur place", (x) => km(x.stats.km_max_milieu), (x) => x.stats.km_max_milieu],
   ["Première nuit en montagne", (x) => (x.mode === "avion" ? "Dès le premier soir (Cortina)" : "Le deuxième soir (Zernez)")],
-  ["Les deux nuits qui changent", (x) => (x.mode === "avion" ? "Venise" : "Lac de Saint-Point (Jura), à l'aller et au retour")],
+  ["Nuits dans les Dolomites", (x) => x.etapes.filter((e) => e.pays === "IT" && !/Venise|Glorenza/.test(e.nom)).reduce((t, e) => t + e.nuits, 0)],
+  ["Seulement dans cette option", (x) => (x.mode === "avion" ? "San Martino di Castrozza (2 nuits), Venise (2 nuits)" : "Engadine et Glorenza (4 nuits), Jura (2 nuits d'étape)")],
   ["Où on dort", (x) => (x.mode === "avion" ? "Sous la tente (à emporter ou à louer)" : "Dans le Trafic")],
 ];
 const comparerHtml = `<table class="options">

@@ -1,6 +1,6 @@
 # Vacances 2027
 
-Site statique (non responsive, prévu pour un écran de 1 280 px et plus) d'une seule page qui présente le voyage de l'été 2027, « Engadine et Dolomites » : carte, jour par jour, budget et infos pratiques.
+Site statique (non responsive, prévu pour un écran de 1 280 px et plus) d'une seule page qui présente le voyage de l'été 2027, en deux options : « Engadine et Dolomites » en Trafic, ou « Dolomites et Venise » en avion : carte, jour par jour, budget et infos pratiques.
 
 ## Ouvrir le site
 

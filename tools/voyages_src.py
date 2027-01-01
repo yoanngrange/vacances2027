@@ -689,8 +689,8 @@ VOYAGES = [
 },
 ]
 
-# ---------------------------------------------------------------- ENGADINE ET DOLOMITES, OPTION AVION
-# Mêmes étapes que "italie", sans les deux nuits dans le Jura (remplacées par deux nuits à Venise), dans l'ordre qui part de Venise.
+# ---------------------------------------------------------------- DOLOMITES, OPTION AVION
+# Boucle au départ de Venise : les étapes des Dolomites de "italie", sans l'Engadine ni le Jura, avec San Martino di Castrozza et Venise en plus.
 def _option_avion():
     v = copy.deepcopy(next(x for x in VOYAGES if x["id"] == "italie"))
     par_nom = {e["nom"]: e for e in v["etapes"]}
@@ -707,39 +707,47 @@ def _option_avion():
     v["etapes"] = [
         etape("Cortina d'Ampezzo", "Autoroute A27 vers Belluno, puis la vallée du Piave : on est dans les Dolomites le jour même."),
         etape("Dobbiaco"),
-        etape("Chiusa (val di Funes)", "Par le val Pusteria et Bressanone."),
-        etape("Glorenza (val Venosta)", "Par Bolzano et Merano, puis le val Venosta et ses vergers."),
-        etape("Zernez (Engadine)", "Le val Müstair, puis le col de l'Ofen à travers le parc national."),
-        etape("Siusi (Alpe di Siusi)", "On repasse par Glorenza et Merano : c'est le prix du détour par l'Engadine."),
-        etape("Canazei (val di Fassa)"),
-        etape("San Cassiano (Alta Badia)"),
+        etape("San Cassiano (Alta Badia)", "Par Brunico, puis on remonte tout le val Badia.", nuits=3, via=[{"lat": 46.6815, "lon": 11.8975}]),
+        etape("Chiusa (val di Funes)", "Par le col de Gardena, puis on descend tout le val Gardena.", cols=[{"nom": "Col de Gardena (2 121 m)", "lat": 46.5497, "lon": 11.8085}]),
+        etape("Siusi (Alpe di Siusi)", "Courte étape : on monte sur le plateau par Castelrotto."),
+        etape("Canazei (val di Fassa)", "Par le lac de Carezza, vert émeraude au pied du Latemar, et le col de Costalunga.", nuits=3, via=[{"lat": 46.4095, "lon": 11.5750}],
+              faire=[{"txt": "Sentier du Viel del Pan, face au glacier de la Marmolada"}, {"txt": "Le col de Pordoi et le téléphérique du Sass Pordoi, la « terrasse des Dolomites »"}]),
+        {"nom": "San Martino di Castrozza", "pays": "IT", "lat": 46.2600, "lon": 11.7990, "nuits": 2,
+         "camping": {"nom": "Camping Sass Maor", "url": "https://www.dolomiti.it/it/san-martino-di-castrozza/campeggi/camping-sass-maor", "alt": 1450, "prix": 45, "estime": True},
+         "cadre": "Au pied des Pale di San Martino, un mur de roche claire qui devient rose le soir.",
+         "route": "Par Predazzo et le col de Rolle, face au Cimon della Pala.",
+         "cols": [{"nom": "Col de Rolle (1 984 m)", "lat": 46.2975, "lon": 11.7870}],
+         "faire": [{"txt": "Télécabine puis téléphérique de la Rosetta jusqu'au grand plateau de pierre des Pale, comme sur la Lune"}, {"txt": "Le val Venegia, balade facile au bord du torrent, face aux Pale"}]},
         {"nom": "Venise (Fusina)", "pays": "IT", "lat": 45.4195, "lon": 12.2560, "nuits": 2,
          "camping": {"nom": "Camping Fusina", "url": None, "alt": 2, "prix": 45, "estime": True},
          "cadre": "Au bord de la lagune, face à Venise. Chaud et humide en août.",
-         "route": "On redescend des Dolomites vers la mer.",
+         "route": "Par Feltre, on redescend des Dolomites vers la mer.",
          "faire": [{"txt": "Venise en bateau depuis le camping : place Saint-Marc, Rialto et se perdre dans les ruelles"}, {"txt": "L'île de Burano et ses maisons de toutes les couleurs"}]},
     ]
     v.update({
-        "id": "italie-avion", "mode": "avion", "debut": "2027-08-06", "grands": [],
-        "accroche": "Les mêmes montagnes, mais on y arrive en avion : deux heures de vol jusqu'à Venise, une voiture de location, et on dort le soir même à Cortina. On finit par deux jours à Venise.",
-        "plus": ["Dans les Dolomites dès le premier soir", "Aucune grosse journée de route", "Deux jours à Venise à la place des deux nuits d'étape dans le Jura", "Les mêmes campings et les mêmes balades"],
-        "moins": ["Nettement plus cher", "Pas le Trafic : il faut une tente et le matériel de camping dans les bagages (ou des tentes et bungalows à louer sur place)", "L'Engadine est un long détour depuis Venise, avec un retour par la même route", "Dates imposées par les vols, et bagages limités"],
+        "id": "italie-avion", "nom": "Dolomites et Venise", "mode": "avion", "debut": "2027-08-06", "grands": [],
+        "accroche": "Deux heures de vol jusqu'à Venise, une voiture de location, et on dort le soir même à Cortina. Ensuite, une grande boucle rien que dans les Dolomites : les Tre Cime, l'Alpe di Siusi, la Marmolada et les Pale di San Martino. On finit par deux jours à Venise.",
+        "plus": ["Dans les Dolomites dès le premier soir", "Aucune grosse journée de route", "Une vraie boucle : 19 nuits dans les Dolomites, sans refaire deux fois la même route", "Plus de temps sur place : 3 nuits à San Cassiano et à Canazei", "Deux jours à Venise pour finir"],
+        "moins": ["Nettement plus cher", "Pas le Trafic : il faut une tente et le matériel de camping dans les bagages (ou des tentes et bungalows à louer sur place)", "Pas d'Engadine : ni parc national suisse, ni clocher dans le lac de Resia", "Dates imposées par les vols, et bagages limités"],
         "chaleur_txt": "Frais en montagne : 18 à 25 °C le jour, 5 à 10 °C la nuit, sous la tente. Chaud à Venise : 28 à 32 °C.",
         "depart": {"nom": "Aéroport de Venise", "lat": 45.5033, "lon": 12.3400},
         "transport": {"poste": "Avion et location de voiture", "montant": 1400, "hyp": "Vol aller-retour Nantes-Venise avec Volotea pour 3 et voiture de location, montant relevé par Yoann"},
         "conso": 6.5, "carburant_prix": 1.85, "peages": 35,
-        "peages_txt": "Un peu d'autoroute italienne : Venise-Belluno à l'aller et au retour, et la vallée de l'Adige. Pas de vignette suisse : aucune autoroute en Suisse. Estimation.",
+        "peages_txt": "Un peu d'autoroute italienne : Venise-Belluno à l'aller, et la fin du retour vers Venise. Aucune vignette. Estimation.",
         "campings_txt": "21 nuits, mêmes prix que pour le Trafic : à confirmer pour une tente et une voiture",
         "a_verifier": [
             "Vols Nantes-Venise du vendredi 6 au vendredi 27 août : vérifier les horaires, pour arriver à Cortina (1 h 50 de route) avant la fermeture de l'accueil du camping.",
             "Les 1 400 € : vérifier qu'ils comprennent les bagages en soute, l'assurance de la voiture et un siège ou rehausseur pour l'enfant de 9 ans.",
-            "Location : demander l'autorisation d'aller en Suisse (Zernez), parfois payante ou interdite. Une carte de crédit est souvent exigée pour la caution.",
+            "Location : une carte de crédit est souvent exigée pour la caution.",
             "Pas compté dans le budget : le matériel de camping à acheter, et le parking ou le trajet jusqu'à l'aéroport de Nantes.",
-            "Option à étudier : supprimer Zernez et Glorenza (4 nuits) pour éviter environ 320 km et rester dans les Dolomites.",
-        ] + [x for x in v["a_verifier"] if not x.startswith("Retour en 2 jours")],
+            "San Martino di Castrozza (Camping Sass Maor) : ouverture et tarif d'août 2027 à demander, rien trouvé en ligne.",
+        ] + [x for x in v["a_verifier"] if not x.startswith(("Retour en 2 jours", "Zernez"))],
     })
     v["infos"]["conduite"] = "Voiture de location : vérifier l'état au départ et garder les photos. Cols des Dolomites : beaucoup de motos et de vélos, rouler doucement. Route des Tre Cime : péage d'environ 40 € par véhicule. Lac de Braies : accès en voiture réglementé en été (réservation de parking ou navette)."
-    v["pays"] = ["Italie", "Suisse"]
+    v["infos"]["monnaie"] = "Euro partout. Carte bancaire acceptée presque partout."
+    v["infos"]["telephone"] = "Union européenne : forfait français utilisable sans frais en plus."
+    v["mots"].update({"langue": "Italien, allemand et ladin dans les Dolomites, italien à Venise", "bonjour": "Buongiorno / Grüß Gott / Bun dé ! (ladin)", "merci": "Grazie / Danke / Dilan"})
+    v["pays"] = ["Italie"]
     return v
 
 
@@ -806,6 +814,7 @@ PHOTOS_Q = {
  "Bad Schandau (Suisse saxonne)": ["Bastei", "Königstein Fortress", "Saxon Switzerland National Park"],
  "Sarrebruck": ["Saarschleife"],
  # Italie
+ "San Martino di Castrozza": ["Pale di San Martino", "Cimon della Pala", "Passo Rolle"],
  "Venise (Fusina)": ["Piazza San Marco", "Burano", "Canal Grande"],
  "Canazei (val di Fassa)": ["Lago di Carezza", "Marmolada", "Val di Fassa"],
  "Malbuisson (lac Saint-Point)": ["Lac de Saint-Point"],
