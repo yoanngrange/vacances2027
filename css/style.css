@@ -172,11 +172,14 @@ tr.total td { font-size: 19px; font-weight: 800; border-bottom: none; }
 .compar tr.section th { background: var(--encre); color: #fff; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; }
 .thermo { letter-spacing: 1px; }
 .compar th small { display: block; color: var(--doux); font-weight: 400; font-size: 13px; }
+.compar th .compte { color: var(--doux); font-weight: 600; margin-left: 4px; }
 .choix { border: none; background: none; font-size: 28px; line-height: 1; cursor: pointer; padding: 4px; filter: grayscale(1); opacity: .35; }
-.choix:hover:not(.on) { opacity: .7; }
+.choix:hover:not(.on):not(:disabled) { opacity: .7; }
+.choix:disabled { cursor: not-allowed; opacity: .12; }
 .choix.on { filter: none; opacity: 1; }
 #podium { margin-top: 40px; text-align: center; }
-.marches { display: grid; grid-template-columns: repeat(3, 260px); justify-content: center; align-items: end; gap: 12px; margin-top: 20px; }
+.marches { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 12px; margin-top: 20px; }
+.marches > div { width: 260px; }
 .marche a { display: flex; flex-direction: column; gap: 4px; color: #fff; text-decoration: none; border-radius: var(--rayon); padding: 14px 12px; margin-bottom: 8px; }
 .marche .gros { font-size: 36px; line-height: 1.1; }
 .marche .socle { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon) var(--rayon) 0 0; font-size: 40px; display: flex; align-items: center; justify-content: center; }

@@ -11,8 +11,7 @@ function apercu(v) {
   return `<div class="apercu">${pick.map((e) => `<img loading="lazy" src="${esc(e.photos[0].petit)}" alt="${esc(e.nom)}" title="${esc(e.nom)}">`).join("")}</div>`;
 }
 
-// Seulement les finalistes du 1er tour
-const VS = FINALISTES.map((id) => V.voyages.find((v) => v.id === id));
+const VS = EN_LICE;
 document.getElementById("cartes").innerHTML = VS.map((v) => {
   const s = v.stats;
   const score = voixVoyage(v.id, votes);

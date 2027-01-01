@@ -2,9 +2,12 @@
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
 const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
-// 2e tour : les 3 voyages retenus au 1er tour (votes.choix), un seul choix par personne (votes.tour2)
-const FINALISTES = ["iberie", "danemark", "italie"];
-const TOUR = "tour2";
+// Vote en cours : voyages écartés, nombre maximum de choix par personne, et nom du tour dans le fichier de votes.
+// Changer TOUR fait repartir les votes de zéro (tours précédents : "choix" puis "tour2").
+const ECARTES = ["massif-central"];
+const EN_LICE = V.voyages.filter((v) => !ECARTES.includes(v.id));
+const NB_CHOIX = 3;
+const TOUR = "tour3";
 const VOTANTS = [
   { id: "grand", nom: "Valentin" },
   { id: "petit", nom: "Héloïse" },
@@ -75,7 +78,7 @@ async function envoyerVotesEnLigne(votes) {
   if (!r.ok) throw new Error("jsonbin " + r.status);
 }
 // Les choix sont dans votes[tour] = { idVotant: [idVoyage, …] } ; les votes des tours précédents restent à côté
-function choixDe(qui, votes = lireVotes(), tour = TOUR) { return (votes[tour] || {})[qui] || []; }
+function choixDe(qui, votes = lireVotes()) { return (votes[TOUR] || {})[qui] || []; }
 function fixerChoix(votes, qui, liste) {
   votes[TOUR] = { ...votes[TOUR], [qui]: liste };
   return votes;
@@ -98,13 +101,13 @@ function enregistrerChoix(qui, liste, avant) {
   fileChoix = p.catch(() => {});
   return p;
 }
-function voixVoyage(id, votes = lireVotes(), tour = TOUR) {
-  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes, tour).includes(id)).length;
+function voixVoyage(id, votes = lireVotes()) {
+  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes).includes(id)).length;
 }
 // Places 1 à 3 : d'abord les voix, puis le choix de Marie ; si c'est encore égal, même marche du podium
 function podium(votes = lireVotes()) {
   const arbitres = VOTANTS.filter((p) => p.departage);
-  const liste = V.voyages.filter((v) => FINALISTES.includes(v.id)).map((v) => ({
+  const liste = EN_LICE.map((v) => ({
     v, voix: voixVoyage(v.id, votes), bonus: arbitres.filter((p) => choixDe(p.id, votes).includes(v.id)).length,
   })).filter((x) => x.voix > 0);
   const devant = (a, b) => a.voix > b.voix || (a.voix === b.voix && a.bonus > b.bonus);
