@@ -1,0 +1,116 @@
+"""Photos Creative Commons de Flickr (via Openverse), pour compléter les étapes pauvres en photos.
+
+Identifiants dans .env (hors git) : OPENVERSE_CLIENT_ID et OPENVERSE_CLIENT_SECRET.
+"""
+import hashlib
+import json
+import os
+import re
+import time
+import unicodedata
+import urllib.parse
+import urllib.request
+
+from photos import BONUS, CACHE, EXCLURE, ICI
+
+API = "https://api.openverse.org/v1/"
+UA = {"User-Agent": "photo-client/1.0"}
+SEUIL, CIBLE = 8, 10  # on complète sous 8 photos, jusqu'à 10
+# Photos écartées à la main (identifiants Flickr)
+REFUS = set("""
+905224670 9553102609 21319659172 3522833405 49892281836 3749422369 12750861864 20742037735
+152904365 6850929443 3128158493 15832040236 8240979167 48149332926 4225241794 4805038890
+9697463105 23773186204 52018032540 41701446041 49335116228 28038550894 5738338175 53871976179
+1490745357 48680472138 14697634496
+30051573667 8504489364 49891777128 48149422137 36262979266 9700768978 24105768990 52017763664
+52526570939 52018032415 24033575669 36170737191 5507813082 8504563700 40328869574
+""".split())
+# Hiver, noir et blanc (peu parlant pour août) et homonymes situés ailleurs
+HORS_SUJET = re.compile(r"(black.?and.?white|\bbw\b|\bb&w|monochrom|blanco ?y ?negro|noir et blanc|schwarzwei|snow|neige|nieve|\bneve\b|schnee|winter|hiver|invierno|inverno|satellit|sentinel|tarentaise|west highland way)", re.I)
+_jeton = None
+
+
+def _env():
+    chemin = os.path.join(ICI, "..", ".env")
+    if not os.path.exists(chemin):
+        return {}
+    return dict(l.strip().split("=", 1) for l in open(chemin) if "=" in l)
+
+
+def _appel(chemin, data=None, entetes=None):
+    req = urllib.request.Request(API + chemin, data=data, headers={**UA, **(entetes or {})})
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+def _chercher(q):
+    global _jeton
+    cle = hashlib.sha1(f"v1 {q}".encode()).hexdigest()[:16]
+    chemin = os.path.join(CACHE, "flickr_" + cle + ".json")
+    if os.path.exists(chemin):
+        return json.load(open(chemin))
+    if not _jeton:
+        env = _env()
+        if "OPENVERSE_CLIENT_ID" not in env:
+            raise SystemExit("Identifiants Openverse absents de .env")
+        _jeton = _appel("auth_tokens/token/", urllib.parse.urlencode({
+            "client_id": env["OPENVERSE_CLIENT_ID"], "client_secret": env["OPENVERSE_CLIENT_SECRET"],
+            "grant_type": "client_credentials"}).encode())["access_token"]
+    time.sleep(1)
+    r = _appel("images/?" + urllib.parse.urlencode({"q": q, "source": "flickr", "page_size": 50}),
+               entetes={"Authorization": "Bearer " + _jeton})["results"]
+    os.makedirs(CACHE, exist_ok=True)
+    json.dump(r, open(chemin, "w"))
+    return r
+
+
+def _plat(s):
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def _en_ligne(url):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=UA, method="HEAD"), timeout=30)
+        return r.status == 200 and "unavailable" not in r.geturl()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def completer(photos, requetes):
+    """Ajoute des photos Flickr à la suite de celles de Commons."""
+    if len(photos) >= SEUIL:
+        return photos
+    listes = []
+    for q in requetes:
+        mots = [_plat(m) for m in re.split(r"[\s'’-]+", q) if len(_plat(m)) > 3]
+        bons = []
+        for rang, p in enumerate(_chercher(q)):
+            titre, tags = p.get("title") or "", " ".join(t["name"] for t in p.get("tags") or [])
+            w, h = p.get("width") or 0, p.get("height") or 0
+            if w < 1000 or not h or not 1.2 <= w / h <= 2.2 or p.get("mature") or "nd" in p["license"].split("-"):
+                continue
+            if p["foreign_landing_url"].rstrip("/").split("/")[-1] in REFUS or not p["url"].endswith("_b.jpg"):
+                continue
+            if EXCLURE.search(titre) or EXCLURE.search(tags) or HORS_SUJET.search(titre + " " + tags) or not all(m in _plat(titre + tags) for m in mots):
+                continue
+            bons.append((-(3 if BONUS.search(titre + " " + tags) else 0) + rang / 10, p))
+        listes.append([p for _, p in sorted(bons, key=lambda x: x[0])])
+    res, vus = list(photos), {p["page"] for p in photos}
+    titres = {_plat(re.sub(r"[\d()]+", "", p["nom"]))[:25] for p in photos}
+    auteurs = {}
+    while any(listes) and len(res) < CIBLE:  # une photo par site, à tour de rôle
+        for l in listes:
+            while l and len(res) < CIBLE:
+                p = l.pop(0)
+                t, a = _plat(re.sub(r"[\d()]+", "", p["title"]))[:25], p.get("creator") or "Flickr"
+                if p["foreign_landing_url"] in vus or t in titres or auteurs.get(a, 0) >= 2 or not _en_ligne(p["url"]):
+                    continue
+                vus.add(p["foreign_landing_url"])
+                titres.add(t)
+                auteurs[a] = auteurs.get(a, 0) + 1
+                code = p["license"]
+                licence = {"cc0": "CC0", "pdm": "Domaine public"}.get(code) or f"CC {code.upper()} {p.get('license_version') or ''}".strip()
+                res.append({"nom": p["title"], "petit": p["url"].replace("_b.jpg", ".jpg"), "grand": p["url"],
+                            "page": p["foreign_landing_url"], "auteur": a[:60], "licence": licence, "source": "Flickr"})
+                break
+    return res

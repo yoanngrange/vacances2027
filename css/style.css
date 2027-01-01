@@ -88,6 +88,8 @@ h2[id], [id] { scroll-margin-top: calc(var(--haut-barre) + 70px); }
 }
 .num-marqueur.maison { background: var(--encre) !important; font-size: 15px; }
 .col-marqueur { font-size: 18px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+/* garde les boutons de zoom (z-index 1000 chez Leaflet) sous les menus collants */
+.leaflet-container { isolation: isolate; }
 .leaflet-popup-content { font: 15px/1.4 "Avenir Next", "Segoe UI", Arial, sans-serif; }
 
 .pourquoi { display: grid; grid-template-columns: 1fr 1fr 360px; gap: 20px; margin-top: 20px; }

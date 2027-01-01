@@ -23,7 +23,7 @@ EXCLURE = re.compile(
     r"satellit|sentinel|landsat|copernicus|from space|space station|\biss\d|nasa|astronaut|earth observation|orbit|"
     r"vélo|\bvelo|bike|bicycl|fahrrad|cycling|cyclist|radweg|motorbike|motorcycle|motorrad|\bmoto\b|"
     r"voiture|\bcars\b|vehicle|véhicule|fahrzeug|automobil|oldtimer|vintage car|classic car|rally|camion|\blkw\b|\bpkw\b|"
-    r"volkswagen|porsche|mercedes|skoda|citroën|peugeot|renault|\bvw\b|traffic|verkehr|"
+    r"volkswagen|porsche|\bsaab\b|\bmazda\b|hatchback|mitsubishi|incendi|\d+ ?kv\b|geopora|view of earth|mercedes|skoda|citroën|peugeot|renault|\bvw\b|traffic|verkehr|"
     r"\brail|railway|railroad|eisenbahn|ferrovia|ferrocarril|lokomotiv|steam|dampf|jacobite|\btram|straßenbahn|"
     r"buses|autobus|postauto|postbus|ferry|fähre|traghetto|aircraft|airplane|avion|flugzeug|helicop)",
     re.I,

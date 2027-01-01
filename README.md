@@ -14,3 +14,8 @@ Ou : `python3 -m http.server 8790` puis http://127.0.0.1:8790/
    Les trajets sont mis en cache dans `tools/cache/` ; `--refresh` force le recalcul.
 
 Les prix marqués `"estime": True` n'ont pas été trouvés tels quels : à confirmer auprès des campings.
+
+## Photos
+
+Elles viennent de Wikimedia Commons (`tools/photos.py`). Les étapes qui en ont moins de 8 sont complétées avec des photos Creative Commons de Flickr, trouvées par Openverse (`tools/flickr.py`).
+Il faut pour cela un fichier `.env` (non versionné) avec `OPENVERSE_CLIENT_ID` et `OPENVERSE_CLIENT_SECRET`. Pour écarter une photo Flickr, ajouter son numéro à `REFUS`.

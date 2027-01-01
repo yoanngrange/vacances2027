@@ -17,6 +17,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import voyages_src as S  # noqa: E402
 import photos as P  # noqa: E402
+import flickr as F  # noqa: E402
 
 CACHE = os.path.join(ICI, "cache")
 SORTIE = os.path.join(ICI, "..", "data", "voyages.js")
@@ -90,6 +91,13 @@ def maps(nom, lat, lon):
     return f"https://www.google.com/maps/search/?api=1&query={q}&center={lat},{lon}"
 
 
+def photos_etape(e):
+    sites = tuple(S.PHOTOS_Q.get(e["nom"], ()))
+    commons = P.photos(e["lat"], e["lon"], sites, LANGUES.get(e["pays"], ("en",)))
+    # le cache peut contenir des photos choisies avec d'anciens filtres
+    return F.completer([p for p in commons if not P.EXCLURE.search(p["nom"])], sites)
+
+
 def construire(v):
     print("→", v["id"])
     debut = dt.date.fromisoformat(S.DEBUT)
@@ -113,7 +121,7 @@ def construire(v):
             "arrivee": arrivee.isoformat(), "depart": depart.isoformat(),
             "dates_txt": date_fr(arrivee) if e["nuits"] == 1 else f"du {date_fr(arrivee)} au {date_fr(depart - dt.timedelta(days=1))}",
             "km": km, "min": mn, "geom": simplifier(r["geom"]),
-            "photos": P.photos(e["lat"], e["lon"], tuple(S.PHOTOS_Q.get(e["nom"], ())), LANGUES.get(e["pays"], ("en",))),
+            "photos": photos_etape(e),
         })
         precedent = e
         jour = depart
