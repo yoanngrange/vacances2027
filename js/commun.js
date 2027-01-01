@@ -2,12 +2,11 @@
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
 const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
-// Vote en cours : voyages écartés, nombre maximum de choix par personne, et nom du tour dans le fichier de votes.
-// Changer TOUR fait repartir les votes de zéro (tours précédents : "choix" puis "tour2").
-const ECARTES = ["massif-central"];
-const EN_LICE = V.voyages.filter((v) => !ECARTES.includes(v.id));
-const NB_CHOIX = 3;
-const TOUR = "tour3";
+// Vote en cours : voyages en lice, un seul choix par personne, et nom du tour dans le fichier de votes.
+// Changer TOUR fait repartir les votes de zéro (tours précédents : "choix", "tour2", "tour3").
+const EN_LICE = ["iberie", "italie", "baviere"].map((id) => V.voyages.find((v) => v.id === id)); // les 3 retenus de "tour3"
+const TOUR = "tour4";
+const TOUR_PRECEDENT = "tour3";
 const VOTANTS = [
   { id: "grand", nom: "Valentin" },
   { id: "petit", nom: "Héloïse" },
@@ -78,7 +77,7 @@ async function envoyerVotesEnLigne(votes) {
   if (!r.ok) throw new Error("jsonbin " + r.status);
 }
 // Les choix sont dans votes[tour] = { idVotant: [idVoyage, …] } ; les votes des tours précédents restent à côté
-function choixDe(qui, votes = lireVotes()) { return (votes[TOUR] || {})[qui] || []; }
+function choixDe(qui, votes = lireVotes(), tour = TOUR) { return (votes[tour] || {})[qui] || []; }
 function fixerChoix(votes, qui, liste) {
   votes[TOUR] = { ...votes[TOUR], [qui]: liste };
   return votes;
@@ -101,8 +100,8 @@ function enregistrerChoix(qui, liste, avant) {
   fileChoix = p.catch(() => {});
   return p;
 }
-function voixVoyage(id, votes = lireVotes()) {
-  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes).includes(id)).length;
+function voixVoyage(id, votes = lireVotes(), tour = TOUR) {
+  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes, tour).includes(id)).length;
 }
 // Places 1 à 3 : d'abord les voix, puis le choix de Marie ; si c'est encore égal, même marche du podium
 function podium(votes = lireVotes()) {

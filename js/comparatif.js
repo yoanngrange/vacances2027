@@ -37,9 +37,10 @@ const LIGNES = [
   { section: "Pour choisir" },
   { nom: "👍 Génial", html: (v) => `<ul>${v.plus.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
   { nom: "👎 Moins bien", html: (v) => `<ul>${v.moins.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
-  { section: `Les votes : ${NB_CHOIX} voyages maximum chacun` },
+  { section: "Le 2e tour : un seul voyage chacun" },
+  { nom: "Voix au 1er tour", html: (v) => `<span data-avant="${v.id}"></span>` },
   ...VOTANTS.map((p) => ({
-    nom: `${p.nom} <span class="compte" data-compte="${p.id}"></span>${p.departage ? "<small>départage les égalités</small>" : ""}`,
+    nom: `${p.nom} ${p.departage ? "<small>départage les égalités</small>" : ""}`,
     html: (v) => `<button class="choix" data-qui="${p.id}" data-id="${v.id}" aria-label="${p.nom} choisit ${esc(v.nom)}">❤️</button>`,
   })),
   { nom: "Voix", html: (v) => `<span class="score" data-voix="${v.id}">0</span>` },
@@ -71,32 +72,36 @@ function dessiner() {
 function majVotes() {
   const votes = lireVotes();
   VOTANTS.forEach((p) => {
-    const choix = choixDe(p.id, votes), plein = choix.length >= NB_CHOIX;
-    document.querySelector(`[data-compte="${p.id}"]`).textContent = `${choix.length}/${NB_CHOIX}`;
+    const choix = choixDe(p.id, votes);
     document.querySelectorAll(`.choix[data-qui="${p.id}"]`).forEach((b) => {
       const on = choix.includes(b.dataset.id);
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on);
-      b.disabled = plein && !on;
-      b.title = on ? "Cliquer pour retirer" : plein ? `Déjà ${NB_CHOIX} voyages : en retirer un d'abord` : "Cliquer pour choisir";
+      b.title = on ? "Cliquer pour retirer" : "Cliquer pour choisir";
     });
   });
   const gagnants = podium(votes);
   VS.forEach((v) => {
+    document.querySelector(`[data-avant="${v.id}"]`).textContent = voixVoyage(v.id, votes, TOUR_PRECEDENT);
     const el = document.querySelector(`[data-voix="${v.id}"]`);
     const g = gagnants.find((x) => x.v.id === v.id);
     el.textContent = voixVoyage(v.id, votes) + (g ? " " + MEDAILLES[g.place] : "");
-    el.parentElement.className = g ? "meilleur" : "";
+    el.parentElement.className = g && g.place === 1 ? "meilleur" : "";
   });
-  // Une marche par voyage, même hauteur et même médaille en cas d'égalité. Jusqu'à 3, le premier est au milieu.
-  const absents = VOTANTS.filter((p) => !choixDe(p.id, votes).length).map((p) => p.nom);
-  const rang = gagnants.length > 3 ? gagnants : [gagnants[1], gagnants[0], gagnants[2]];
-  document.getElementById("podium").innerHTML = `<h2>${absents.length ? "Le podium provisoire" : "Le podium"} 🏆</h2>
+  // Une marche par voyage, même hauteur et même médaille en cas d'égalité ; le premier est au milieu.
+  const rang = [gagnants[1], gagnants[0], gagnants[2]];
+  // Résultat définitif quand les trois ont voté et qu'un seul voyage est en tête
+  const absents = VOTANTS.filter((p) => !choixDe(p.id, votes).length);
+  const tousVotes = absents.every((p) => p.departage);
+  const premiers = gagnants.filter((x) => x.place === 1);
+  const final = tousVotes && premiers.length === 1;
+  const info = final ? "" : tousVotes ? "Égalité : c'est à Marie de départager !" : `Pas encore voté : ${absents.map((p) => p.nom).join(", ")}.`;
+  document.getElementById("podium").innerHTML = `<h2>${final ? `On part ici : ${esc(premiers[0].v.nom)} ! 🏆` : "Le résultat provisoire"}</h2>
     ${gagnants.length ? `<div class="marches">${rang.map((x) => !x ? "<div></div>" : `<div class="marche m${x.place}">
       <a href="voyage.html?id=${x.v.id}" style="background:${x.v.couleur}">
         <span class="gros">${x.v.emoji}</span><b>${esc(x.v.nom)}</b><span>${x.voix} voix${x.departage ? " · départagé par Marie" : ""}</span></a>
       <div class="socle">${MEDAILLES[x.place]}</div></div>`).join("")}</div>` : "<p>Il apparaîtra dès le premier vote.</p>"}
-    ${absents.length ? `<p class="manque">Pas encore voté : ${absents.join(", ")}.</p>` : ""}`;
+    ${info ? `<p class="manque">${info}</p>` : ""}`;
 }
 
 // message affiché sous le tableau uniquement en cas de problème (vide sinon)
@@ -115,11 +120,10 @@ if (EN_LIGNE) {
 }
 document.getElementById("tableau").addEventListener("click", async (ev) => {
   const b = ev.target.closest(".choix");
-  if (!b || b.disabled) return;
+  if (!b) return;
   const { qui, id } = b.dataset;
   const avant = choixDe(qui);
-  const liste = avant.includes(id) ? avant.filter((x) => x !== id) : [...avant, id]; // recliquer enlève le choix
-  if (liste.length > NB_CHOIX) return;
+  const liste = avant.includes(id) ? [] : [id]; // recliquer enlève le choix, cliquer ailleurs le déplace
   ecrireVotes(fixerChoix(lireVotes(), qui, liste)); majVotes(); // affichage immédiat
   if (!EN_LIGNE) return;
   try { await enregistrerChoix(qui, liste, avant); erreurVotes(""); }
