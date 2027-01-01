@@ -2,6 +2,7 @@ document.getElementById("barre").innerHTML = barre("comparatif");
 document.getElementById("pied").innerHTML = pied();
 
 const VS = V.voyages;
+const MEDAILLES = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 // Chaque ligne : libellé, fonction d'affichage, et éventuellement une valeur à comparer (sens : "min" ou "max" = meilleur)
 const LIGNES = [
@@ -36,12 +37,12 @@ const LIGNES = [
   { section: "Pour choisir" },
   { nom: "👍 Génial", html: (v) => `<ul>${v.plus.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
   { nom: "👎 Moins bien", html: (v) => `<ul>${v.moins.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` },
-  { section: "Les votes" },
-  { nom: "Vos cœurs", html: (v) => `<div class="votes" data-id="${v.id}">${VOTANTS.map((p) => `
-      <div class="vote" data-qui="${p.id}"><span class="qui">${p.nom}</span>${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" title="${n} cœur${n > 1 ? "s" : ""}">❤️</button>`).join("")}</div>`).join("")}</div>` },
-  { nom: "Total des cœurs", html: (v) => `<span class="score" data-score="${v.id}">0</span>`, id: "scores" },
-  { nom: "Moyenne", html: (v) => `<span class="score" data-moyenne="${v.id}">–</span>` },
-  { nom: "Médiane", html: (v) => `<span class="score" data-mediane="${v.id}">–</span>` },
+  { section: `Les votes : ${NB_CHOIX} voyages chacun` },
+  ...VOTANTS.map((p) => ({
+    nom: `${p.nom} <span class="compte" data-compte="${p.id}"></span>${p.departage ? "<small>départage les égalités</small>" : ""}`,
+    html: (v) => `<button class="choix" data-qui="${p.id}" data-id="${v.id}" aria-label="${p.nom} choisit ${esc(v.nom)}">❤️</button>`,
+  })),
+  { nom: "Voix", html: (v) => `<span class="score" data-voix="${v.id}">0</span>` },
 ];
 
 function dessiner() {
@@ -69,29 +70,32 @@ function dessiner() {
 
 function majVotes() {
   const votes = lireVotes();
-  document.querySelectorAll(".votes").forEach((bloc) => {
-    const id = bloc.dataset.id;
-    bloc.querySelectorAll(".vote").forEach((ligne) => {
-      const n = (votes[id] || {})[ligne.dataset.qui] || 0;
-      ligne.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.n <= n));
+  const manque = [];
+  VOTANTS.forEach((p) => {
+    const choix = choixDe(p.id, votes), plein = choix.length >= NB_CHOIX;
+    document.querySelector(`[data-compte="${p.id}"]`).textContent = `${choix.length}/${NB_CHOIX}`;
+    document.querySelectorAll(`.choix[data-qui="${p.id}"]`).forEach((b) => {
+      const on = choix.includes(b.dataset.id);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      b.disabled = plein && !on;
+      b.title = on ? "Cliquer pour retirer" : plein ? `Déjà ${NB_CHOIX} voyages : en retirer un d'abord` : "Cliquer pour choisir";
     });
+    if (!plein) manque.push(`${p.nom} (${NB_CHOIX - choix.length})`);
   });
-  const scores = VS.map((v) => scoreVoyage(v.id, votes));
-  const max = Math.max(...scores);
-  VS.forEach((v, i) => {
-    const el = document.querySelector(`[data-score="${v.id}"]`);
-    el.textContent = scoreTxt(scores[i]) + (max > 0 && scores[i] === max ? " 🏆" : "");
-    el.parentElement.className = max > 0 && scores[i] === max ? "meilleur" : "";
+  const gagnants = podium(votes);
+  VS.forEach((v) => {
+    const el = document.querySelector(`[data-voix="${v.id}"]`);
+    const g = gagnants.find((x) => x.v.id === v.id);
+    el.textContent = voixVoyage(v.id, votes) + (g ? " " + MEDAILLES[g.place] : "");
+    el.parentElement.className = g ? "meilleur" : "";
   });
-  for (const [attr, calcul] of [["moyenne", moyenneVoyage], ["mediane", medianeVoyage]]) {
-    const vals = VS.map((v) => calcul(v.id, votes));
-    const haut = Math.max(...vals); // null compte pour 0
-    VS.forEach((v, i) => {
-      const el = document.querySelector(`[data-${attr}="${v.id}"]`);
-      el.textContent = vals[i] === null ? "–" : scoreTxt(vals[i]);
-      el.parentElement.className = haut > 0 && vals[i] === haut ? "meilleur" : "";
-    });
-  }
+  document.getElementById("podium").innerHTML = `<h2>${manque.length ? "Le podium provisoire" : "Le podium"} 🏆</h2>
+    ${gagnants.length ? `<div class="marches">${[2, 1, 3].map((n) => `<div class="marche m${n}">
+      ${gagnants.filter((x) => x.place === n).map((x) => `<a href="voyage.html?id=${x.v.id}" style="background:${x.v.couleur}">
+        <span class="gros">${x.v.emoji}</span><b>${esc(x.v.nom)}</b><span>${x.voix} voix${x.departage ? " · départagé par Marie" : ""}</span></a>`).join("")}
+      <div class="socle">${MEDAILLES[n]}</div></div>`).join("")}</div>` : "<p>Il apparaîtra dès le premier choix.</p>"}
+    ${manque.length ? `<p class="manque">Encore des voyages à choisir : ${manque.join(", ")}.</p>` : ""}`;
 }
 
 // message affiché sous le tableau uniquement en cas de problème (vide sinon)
@@ -109,16 +113,13 @@ if (EN_LIGNE) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) chargerVotesEnLigne().then(majVotes).catch(() => {}); });
 }
 document.getElementById("tableau").addEventListener("click", async (ev) => {
-  const b = ev.target.closest(".vote button");
-  if (!b) return;
-  const id = b.closest(".votes").dataset.id;
-  const qui = b.closest(".vote").dataset.qui;
-  const n = +b.dataset.n;
-  const avant = (lireVotes()[id] || {})[qui] || 0;
-  const nouveau = avant === n ? 0 : n; // recliquer sur le même cœur l'enlève
-  const local = lireVotes(); local[id] = local[id] || {}; local[id][qui] = nouveau;
-  ecrireVotes(local); majVotes(); // affichage immédiat
+  const b = ev.target.closest(".choix");
+  if (!b || b.disabled) return;
+  const { qui, id } = b.dataset;
+  const ajouter = !choixDe(qui).includes(id); // recliquer enlève le choix
+  ecrireVotes(appliquerChoix(lireVotes(), qui, id, ajouter)); majVotes(); // affichage immédiat
   if (!EN_LIGNE) return;
-  try { await changerVote(id, qui, nouveau); majVotes(); erreurVotes(""); }
-  catch { erreurVotes("Vote non enregistré en ligne (pas de connexion ?). Réessaie."); }
+  try { await enregistrerChoix(qui, id, ajouter); erreurVotes(""); }
+  catch { erreurVotes("Choix non enregistré en ligne (pas de connexion ?). Réessaie."); }
+  majVotes();
 });

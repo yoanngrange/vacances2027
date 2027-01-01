@@ -13,7 +13,7 @@ function apercu(v) {
 
 document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
   const s = v.stats;
-  const score = scoreVoyage(v.id, votes);
+  const score = voixVoyage(v.id, votes);
   return `<a class="voyage-carte" href="voyage.html?id=${v.id}">
     <div class="tete" style="background:${v.couleur}">
       <div class="gros">${v.emoji}</div>
@@ -28,7 +28,7 @@ document.getElementById("cartes").innerHTML = V.voyages.map((v) => {
         <span class="chip">⛺ ${s.nb_etapes} étapes</span>
         <span class="chip">🏔️ campings à ${s.alt_moy.toLocaleString("fr-FR")} m en moyenne</span>
         <span class="chip">${"🌡️".repeat(v.chaleur)} ${chaleurMot(v.chaleur)}</span>
-        <span class="chip" data-coeurs="${v.id}"${score ? "" : ' style="display:none"'}>❤️ ${scoreTxt(score)}</span>
+        <span class="chip" data-coeurs="${v.id}"${score ? "" : ' style="display:none"'}>❤️ ${score} voix</span>
       </div>
     </div>
   </a>`;
@@ -53,11 +53,11 @@ document.getElementById("legende").innerHTML = V.voyages
   .map((v) => `<a href="voyage.html?id=${v.id}"><i style="background:${v.couleur}"></i>${v.emoji} ${esc(v.nom)}</a>`)
   .join("");
 
-// Cœurs à jour depuis les votes partagés
+// Voix à jour depuis les votes partagés
 if (EN_LIGNE) chargerVotesEnLigne().then((vs) => {
   document.querySelectorAll("[data-coeurs]").forEach((el) => {
-    const n = scoreVoyage(el.dataset.coeurs, vs);
-    el.textContent = "❤️ " + scoreTxt(n);
+    const n = voixVoyage(el.dataset.coeurs, vs);
+    el.textContent = `❤️ ${n} voix`;
     el.style.display = n ? "" : "none";
   });
 }).catch(() => {});

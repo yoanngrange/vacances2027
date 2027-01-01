@@ -171,11 +171,19 @@ tr.total td { font-size: 19px; font-weight: 800; border-bottom: none; }
 .compar td li { margin: 2px 0; }
 .compar tr.section th { background: var(--encre); color: #fff; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; }
 .thermo { letter-spacing: 1px; }
-.votes { display: flex; flex-direction: column; gap: 6px; }
-.vote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; font-size: 13px; color: var(--doux); }
-.vote span.qui { width: 100%; font-weight: 600; }
-.vote button { border: none; background: none; font-size: 17px; cursor: pointer; padding: 0 1px; filter: grayscale(1); opacity: .35; }
-.vote button.on { filter: none; opacity: 1; }
+.compar th .compte { color: var(--doux); font-weight: 600; margin-left: 4px; }
+.compar th small { display: block; color: var(--doux); font-weight: 400; font-size: 13px; }
+.choix { border: none; background: none; font-size: 28px; line-height: 1; cursor: pointer; padding: 4px; filter: grayscale(1); opacity: .35; }
+.choix:hover:not(:disabled) { opacity: .7; }
+.choix.on { filter: none; opacity: 1; }
+.choix:disabled { cursor: not-allowed; opacity: .12; }
+#podium { margin-top: 40px; text-align: center; }
+.marches { display: grid; grid-template-columns: repeat(3, 260px); justify-content: center; align-items: end; gap: 12px; margin-top: 20px; }
+.marche a { display: flex; flex-direction: column; gap: 4px; color: #fff; text-decoration: none; border-radius: var(--rayon); padding: 14px 12px; margin-bottom: 8px; }
+.marche .gros { font-size: 36px; line-height: 1.1; }
+.marche .socle { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon) var(--rayon) 0 0; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+.m1 .socle { height: 130px; } .m2 .socle { height: 90px; } .m3 .socle { height: 64px; }
+#podium .manque { color: var(--doux); margin-top: 18px; }
 .score { font-size: 22px; font-weight: 800; }
 .note-bas { margin-top: 18px; color: var(--doux); font-size: 15px; }
 .pied { margin-top: 60px; color: var(--doux); font-size: 14px; border-top: 1px solid var(--ligne); padding-top: 16px; }
