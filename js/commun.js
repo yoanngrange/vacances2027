@@ -1,26 +1,12 @@
-// Fonctions partagées par les trois pages.
+// Fonctions utilisées par js/voyage.js.
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
 const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
-// Vote en cours : voyages en lice, nombre maximum de choix par personne, et nom du tour dans le fichier de votes.
-// Changer TOUR fait repartir les votes de zéro (tours précédents : "choix", "tour2", "tour3").
-const EN_LICE = ["iberie", "italie", "baviere"].map((id) => V.voyages.find((v) => v.id === id)); // les 3 retenus de "tour3"
-const NB_CHOIX = 2;
-const TOUR = "tour4";
-const TOUR_PRECEDENT = "tour3";
-const VOTANTS = [
-  { id: "grand", nom: "Valentin" },
-  { id: "petit", nom: "Héloïse" },
-  { id: "parent", nom: "Yoann" },
-  { id: "marie", nom: "Marie", departage: true }, // ne compte pas dans les voix, départage les égalités
-];
-
 const euros = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
 const km = (n) => Math.round(n).toLocaleString("fr-FR") + " km";
 const duree = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const thermo = (n) => "🌡️".repeat(n) + `<span style="opacity:.2">${"🌡️".repeat(5 - n)}</span>`;
-const chaleurMot = (n) => ["", "frais", "doux", "chaud par endroits", "chaud", "très chaud"][n];
 
 function classeBudget(total) {
   if (total <= BUDGET_MAX - 150) return "ok";
@@ -34,87 +20,13 @@ function verdictBudget(total) {
   return `❌ Dépasse le budget de ${euros(-d)}.`;
 }
 
-function barre(actif) {
-  const liens = [
-    ["index.html", "Les voyages", "accueil"],
-    ["comparatif.html", "Comparer", "comparatif"],
-  ];
-  return `<div class="barre"><div class="page">
-    <a class="logo" href="index.html">🚐 Été 2027</a>
-    ${liens.map(([h, t, id]) => `<a href="${h}" class="${id === actif ? "actif" : ""}">${t}</a>`).join("")}
-  </div></div>`;
+function barre() {
+  return `<div class="barre"><div class="page"><a class="logo" href="#">🚐 Été 2027</a></div></div>`;
 }
 
 function pied() {
   return `<div class="pied">Du ${"dimanche 8"} au dimanche 29 août 2027, 21 nuits, au départ de Nantes. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap. Photos sous licence libre ou Creative Commons, de Wikimedia Commons et Flickr, prises près de chaque étape (auteur et licence affichés en cliquant sur une photo).
   Prix trouvés en ligne fin 2026 : ceux marqués <span class="estime">estimé</span> sont à confirmer. Données générées le ${esc(V.genere)}.</div>`;
-}
-
-// Votes : partagés en ligne (fichier JSON sur jsonbin.io) si configuré, sinon gardés dans ce navigateur
-const VOTES_EN_LIGNE = { bin: "6b369a3620bef432c7511a47", cle: "$2a$10$e/3wNcfJTl2CldCDLKISJuQlYrAaHS501l/j0EsGaqjAJKfc6IFiq" }; // identifiant du bin et clé d'accès jsonbin.io (lecture + écriture)
-const EN_LIGNE = !!(VOTES_EN_LIGNE.bin && VOTES_EN_LIGNE.cle);
-const URL_BIN = `https://api.jsonbin.io/v3/b/${VOTES_EN_LIGNE.bin}`;
-
-function lireVotes() {
-  try { return JSON.parse(localStorage.getItem("vacances2027-votes") || "{}"); } catch { return {}; }
-}
-function ecrireVotes(v) { localStorage.setItem("vacances2027-votes", JSON.stringify(v)); }
-
-async function telechargerVotes() {
-  const r = await fetch(URL_BIN + "/latest", { headers: { "X-Access-Key": VOTES_EN_LIGNE.cle, "X-Bin-Meta": "false" }, cache: "no-store" });
-  if (!r.ok) throw new Error("jsonbin " + r.status);
-  return (await r.json()) || {};
-}
-async function chargerVotesEnLigne() {
-  if (!EN_LIGNE) return lireVotes();
-  const votes = await telechargerVotes();
-  if (choixEnAttente) return lireVotes(); // un choix est en cours d'envoi : ne pas l'effacer à l'écran
-  ecrireVotes(votes);
-  return votes;
-}
-async function envoyerVotesEnLigne(votes) {
-  if (!EN_LIGNE) return;
-  const r = await fetch(URL_BIN, { method: "PUT", headers: { "Content-Type": "application/json", "X-Access-Key": VOTES_EN_LIGNE.cle }, body: JSON.stringify({ ...votes, maj: new Date().toISOString() }) }); // jamais vide : jsonbin refuse un bin vide
-  if (!r.ok) throw new Error("jsonbin " + r.status);
-}
-// Les choix sont dans votes[tour] = { idVotant: [idVoyage, …] } ; les votes des tours précédents restent à côté
-function choixDe(qui, votes = lireVotes(), tour = TOUR) { return (votes[tour] || {})[qui] || []; }
-function fixerChoix(votes, qui, liste) {
-  votes[TOUR] = { ...votes[TOUR], [qui]: liste };
-  return votes;
-}
-// Enregistre un choix en repartant de la version en ligne (pour ne pas écraser ceux des autres).
-// Les clics rapides passent l'un après l'autre, sinon le second pourrait effacer le premier.
-let fileChoix = Promise.resolve(), choixEnAttente = 0;
-function enregistrerChoix(qui, liste, avant) {
-  choixEnAttente++;
-  const p = fileChoix.then(async () => {
-    try {
-      const votes = fixerChoix(await telechargerVotes(), qui, liste);
-      await envoyerVotesEnLigne(votes);
-      if (choixEnAttente === 1) ecrireVotes(votes);
-    } catch (e) {
-      ecrireVotes(fixerChoix(lireVotes(), qui, avant)); // pas enregistré : on revient en arrière
-      throw e;
-    } finally { choixEnAttente--; }
-  });
-  fileChoix = p.catch(() => {});
-  return p;
-}
-function voixVoyage(id, votes = lireVotes(), tour = TOUR) {
-  return VOTANTS.filter((p) => !p.departage && choixDe(p.id, votes, tour).includes(id)).length;
-}
-// Places 1 à 3 : d'abord les voix, puis le choix de Marie ; si c'est encore égal, même marche du podium
-function podium(votes = lireVotes()) {
-  const arbitres = VOTANTS.filter((p) => p.departage);
-  const liste = EN_LICE.map((v) => ({
-    v, voix: voixVoyage(v.id, votes), bonus: arbitres.filter((p) => choixDe(p.id, votes).includes(v.id)).length,
-  })).filter((x) => x.voix > 0);
-  const devant = (a, b) => a.voix > b.voix || (a.voix === b.voix && a.bonus > b.bonus);
-  return liste.map((x) => ({
-    ...x, place: 1 + liste.filter((y) => devant(y, x)).length,
-    departage: x.bonus > 0 && liste.some((y) => y.voix === x.voix && y.bonus < x.bonus),
-  })).filter((x) => x.place <= 3).sort((a, b) => a.place - b.place);
 }
 
 function fondCarte(div, options = {}) {

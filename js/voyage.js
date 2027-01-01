@@ -1,9 +1,6 @@
-document.getElementById("barre").innerHTML = barre("");
+document.getElementById("barre").innerHTML = barre();
 
-const id = new URLSearchParams(location.search).get("id") || V.voyages[0].id;
-const idx = Math.max(0, V.voyages.findIndex((x) => x.id === id));
-const v = V.voyages[idx];
-const suivant = V.voyages[(idx + 1) % V.voyages.length];
+const v = V.voyages[0];
 document.title = `${v.nom} : Été 2027`;
 document.documentElement.style.setProperty("--theme", v.couleur);
 
@@ -107,7 +104,6 @@ document.getElementById("app").innerHTML = `
     <a href="#budget">💶 Budget</a>
     <a href="#infos">🎒 Infos pratiques</a>
     <a href="#verifier">🔎 À vérifier</a>
-    <a class="suivant" href="voyage.html?id=${suivant.id}">Voyage suivant : ${suivant.emoji} ${esc(suivant.nom)} →</a>
   </div></nav>
   <div class="page">
     <h2 id="carte-titre"><span class="emoji">🗺️</span>La carte</h2>

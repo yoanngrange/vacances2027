@@ -183,7 +183,7 @@ def construire(v):
 
 
 def main():
-    data = {"debut": S.DEBUT, "depart": S.DEPART, "voyages": [construire(v) for v in S.VOYAGES],
+    data = {"debut": S.DEBUT, "depart": S.DEPART, "voyages": [construire(v) for v in S.VOYAGES if v["id"] == S.VOYAGE_RETENU],
             "genere": dt.date.today().isoformat()}
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
     with open(SORTIE, "w") as f:

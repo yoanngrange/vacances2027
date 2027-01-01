@@ -1,6 +1,8 @@
-# Source des 7 voyages. Modifier ici, puis lancer : python3 tools/build.py
+# Source des voyages. Modifier ici, puis lancer : python3 tools/build.py
 # Prix camping = par nuit, pour 1 adulte + 2 enfants + le Trafic (+ électricité si dispo), en août.
 # "estime": True = prix non trouvé ou calculé à partir d'un tarif partiel : à confirmer.
+
+VOYAGE_RETENU = "italie"  # seul voyage publié ; les autres restent ici pour mémoire
 
 DEPART = {"nom": "Nantes", "lat": 47.218, "lon": -1.553}
 DEBUT = "2027-08-08"
