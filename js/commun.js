@@ -2,9 +2,10 @@
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
 const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
-// Vote en cours : voyages en lice, un seul choix par personne, et nom du tour dans le fichier de votes.
+// Vote en cours : voyages en lice, nombre maximum de choix par personne, et nom du tour dans le fichier de votes.
 // Changer TOUR fait repartir les votes de zéro (tours précédents : "choix", "tour2", "tour3").
 const EN_LICE = ["iberie", "italie", "baviere"].map((id) => V.voyages.find((v) => v.id === id)); // les 3 retenus de "tour3"
+const NB_CHOIX = 2;
 const TOUR = "tour4";
 const TOUR_PRECEDENT = "tour3";
 const VOTANTS = [
