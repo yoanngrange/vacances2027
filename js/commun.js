@@ -81,6 +81,26 @@ function scoreVoyage(id, votes = lireVotes()) {
   const s = VOTANTS.reduce((s, p) => s + ((votes[id] || {})[p.id] || 0) * p.coeff, 0);
   return Math.round(s * 10) / 10; // ex. 12,6 avec le coefficient 0,2
 }
+// Moyenne et médiane des cœurs : seulement ceux qui ont voté, avec le coefficient de chacun (null si personne)
+function votesExprimes(id, votes) {
+  return VOTANTS.map((p) => ({ n: (votes[id] || {})[p.id] || 0, c: p.coeff })).filter((x) => x.n > 0);
+}
+function moyenneVoyage(id, votes = lireVotes()) {
+  const x = votesExprimes(id, votes);
+  if (!x.length) return null;
+  return Math.round(x.reduce((s, v) => s + v.n * v.c, 0) / x.reduce((s, v) => s + v.c, 0) * 10) / 10;
+}
+function medianeVoyage(id, votes = lireVotes()) {
+  const x = votesExprimes(id, votes).sort((a, b) => a.n - b.n);
+  if (!x.length) return null;
+  const moitie = x.reduce((s, v) => s + v.c, 0) / 2;
+  let cumul = 0;
+  for (let i = 0; i < x.length; i++) {
+    cumul += x[i].c;
+    if (Math.abs(cumul - moitie) < 1e-9) return (x[i].n + x[i + 1].n) / 2; // pile au milieu : entre les deux
+    if (cumul > moitie) return x[i].n;
+  }
+}
 function scoreTxt(n) { return n.toLocaleString("fr-FR");
 }
 

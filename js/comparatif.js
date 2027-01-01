@@ -40,6 +40,8 @@ const LIGNES = [
   { nom: "Vos cœurs", html: (v) => `<div class="votes" data-id="${v.id}">${VOTANTS.map((p) => `
       <div class="vote" data-qui="${p.id}"><span class="qui">${p.nom}</span>${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" title="${n} cœur${n > 1 ? "s" : ""}">❤️</button>`).join("")}</div>`).join("")}</div>` },
   { nom: "Total des cœurs", html: (v) => `<span class="score" data-score="${v.id}">0</span>`, id: "scores" },
+  { nom: "Moyenne", html: (v) => `<span class="score" data-moyenne="${v.id}">–</span>` },
+  { nom: "Médiane", html: (v) => `<span class="score" data-mediane="${v.id}">–</span>` },
 ];
 
 function dessiner() {
@@ -81,6 +83,15 @@ function majVotes() {
     el.textContent = scoreTxt(scores[i]) + (max > 0 && scores[i] === max ? " 🏆" : "");
     el.parentElement.className = max > 0 && scores[i] === max ? "meilleur" : "";
   });
+  for (const [attr, calcul] of [["moyenne", moyenneVoyage], ["mediane", medianeVoyage]]) {
+    const vals = VS.map((v) => calcul(v.id, votes));
+    const haut = Math.max(...vals); // null compte pour 0
+    VS.forEach((v, i) => {
+      const el = document.querySelector(`[data-${attr}="${v.id}"]`);
+      el.textContent = vals[i] === null ? "–" : scoreTxt(vals[i]);
+      el.parentElement.className = haut > 0 && vals[i] === haut ? "meilleur" : "";
+    });
+  }
 }
 
 // message affiché sous le tableau uniquement en cas de problème (vide sinon)
