@@ -64,6 +64,7 @@ const etapesHtml = v.etapes.map((e, i) => `
 const poste = (x, ...noms) => x.budget.filter((b) => noms.includes(b.poste)).reduce((t, b) => t + b.montant, 0);
 const TRANSPORT = ["Avion et location de voiture", "Carburant", "Péages et vignettes"];
 const COMPARER = [
+  ["Dates", (x) => `du ${esc(x.depart_txt)} au ${esc(x.retour.date_txt)}`],
   ["Budget total", (x) => euros(x.total), (x) => x.total],
   ["dont transport", (x) => euros(poste(x, ...TRANSPORT)), (x) => poste(x, ...TRANSPORT)],
   ["dont campings", (x) => euros(poste(x, "Campings")), (x) => poste(x, "Campings")],
@@ -160,7 +161,7 @@ document.getElementById("app").innerHTML = `
 
     <h2 id="jours"><span class="emoji">📅</span>Jour par jour</h2>
     <div class="frise">
-      <div class="maison-ligne"><div class="rond">${avion ? "✈️" : "🏠"}</div>${avion ? "Vol Nantes → Venise, puis voiture de location · dimanche 8 août" : "Départ de Nantes · dimanche 8 août, tôt le matin"}</div>
+      <div class="maison-ligne"><div class="rond">${avion ? "✈️" : "🏠"}</div>${avion ? "Vol Nantes → Venise, puis voiture de location" : "Départ de Nantes, tôt le matin"} · ${esc(v.depart_txt)}</div>
       ${etapesHtml}
       ${trajet(v.etapes.length, v.retour.km, v.retour.min, [])}
       <div class="maison-ligne"><div class="rond">${avion ? "✈️" : "🏠"}</div>${avion ? "Vol Venise → Nantes" : "Retour à Nantes"} · ${esc(v.retour.date_txt)}</div>
@@ -174,7 +175,7 @@ document.getElementById("app").innerHTML = `
 
     <h2 id="verifier"><span class="emoji">🔎</span>À vérifier avant de réserver</h2>
     <div class="boite verifier"><ul>${v.a_verifier.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    ${pied()}
+    ${pied(v)}
   </div>`;
 
 // Carte

@@ -100,7 +100,7 @@ def photos_etape(e):
 
 def construire(v):
     print("→", v["id"])
-    debut = dt.date.fromisoformat(S.DEBUT)
+    debut = dt.date.fromisoformat(v.get("debut", S.DEBUT))
     base = v.get("depart", S.DEPART)
     precedent = base
     jour = debut
@@ -172,7 +172,7 @@ def construire(v):
     nb_estimes = sum(1 for e in v["etapes"] if e["camping"].get("estime"))
 
     out = {k: v[k] for k in ("id", "nom", "emoji", "couleur", "pays", "accroche", "plus", "moins", "chaleur", "chaleur_txt", "mots", "infos", "a_verifier")}
-    out.update({"mode": v.get("mode", "trafic"), "base": base})
+    out.update({"mode": v.get("mode", "trafic"), "base": base, "depart_txt": date_fr(debut)})
     out["infos"] = {**v["infos"], **S.INFOS_COMMUNES}
     out.update({
         "etapes": etapes, "retour": retour, "budget": budget, "total": total,

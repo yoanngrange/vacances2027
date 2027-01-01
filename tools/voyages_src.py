@@ -720,7 +720,7 @@ def _option_avion():
          "faire": [{"txt": "Venise en bateau depuis le camping : place Saint-Marc, Rialto et se perdre dans les ruelles"}, {"txt": "L'île de Burano et ses maisons de toutes les couleurs"}]},
     ]
     v.update({
-        "id": "italie-avion", "mode": "avion", "grands": [],
+        "id": "italie-avion", "mode": "avion", "debut": "2027-08-06", "grands": [],
         "accroche": "Les mêmes montagnes, mais on y arrive en avion : deux heures de vol jusqu'à Venise, une voiture de location, et on dort le soir même à Cortina. On finit par deux jours à Venise.",
         "plus": ["Dans les Dolomites dès le premier soir", "Aucune grosse journée de route", "Deux jours à Venise à la place des deux nuits d'étape dans le Jura", "Les mêmes campings et les mêmes balades"],
         "moins": ["Nettement plus cher", "Pas le Trafic : il faut une tente et le matériel de camping dans les bagages (ou des tentes et bungalows à louer sur place)", "L'Engadine est un long détour depuis Venise, avec un retour par la même route", "Dates imposées par les vols, et bagages limités"],
@@ -731,7 +731,7 @@ def _option_avion():
         "peages_txt": "Un peu d'autoroute italienne : Venise-Belluno à l'aller et au retour, et la vallée de l'Adige. Pas de vignette suisse : aucune autoroute en Suisse. Estimation.",
         "campings_txt": "21 nuits, mêmes prix que pour le Trafic : à confirmer pour une tente et une voiture",
         "a_verifier": [
-            "Vols Nantes-Venise d'août 2027 : vérifier les jours exacts. Tout décaler si le vol n'est pas le dimanche.",
+            "Vols Nantes-Venise du vendredi 6 au vendredi 27 août : vérifier les horaires, pour arriver à Cortina (1 h 50 de route) avant la fermeture de l'accueil du camping.",
             "Les 1 400 € : vérifier qu'ils comprennent les bagages en soute, l'assurance de la voiture et un siège ou rehausseur pour l'enfant de 9 ans.",
             "Location : demander l'autorisation d'aller en Suisse (Zernez), parfois payante ou interdite. Une carte de crédit est souvent exigée pour la caution.",
             "Pas compté dans le budget : le matériel de camping à acheter, et le parking ou le trajet jusqu'à l'aéroport de Nantes.",

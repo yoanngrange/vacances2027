@@ -24,8 +24,8 @@ function barre() {
   return `<div class="barre"><div class="page"><a class="logo" href="#">🚐 Été 2027</a></div></div>`;
 }
 
-function pied() {
-  return `<div class="pied">Du ${"dimanche 8"} au dimanche 29 août 2027, 21 nuits, au départ de Nantes. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap. Photos sous licence libre ou Creative Commons, de Wikimedia Commons et Flickr, prises près de chaque étape (auteur et licence affichés en cliquant sur une photo).
+function pied(v) {
+  return `<div class="pied">Du ${esc(v.depart_txt)} au ${esc(v.retour.date_txt)} 2027, 21 nuits, au départ de Nantes. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap. Photos sous licence libre ou Creative Commons, de Wikimedia Commons et Flickr, prises près de chaque étape (auteur et licence affichés en cliquant sur une photo).
   Prix trouvés en ligne fin 2026 : ceux marqués <span class="estime">estimé</span> sont à confirmer. Données générées le ${esc(V.genere)}.</div>`;
 }
 
