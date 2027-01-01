@@ -95,13 +95,13 @@ def photos_etape(e):
     sites = tuple(S.PHOTOS_Q.get(e["nom"], ()))
     commons = P.photos(e["lat"], e["lon"], sites, LANGUES.get(e["pays"], ("en",)))
     # le cache peut contenir des photos choisies avec d'anciens filtres
-    return F.completer([p for p in commons if not P.EXCLURE.search(p["nom"])], sites)
+    return F.completer([p for p in commons if not P.EXCLURE.search(p["nom"]) and not p["nom"].startswith(P.REFUS_COMMONS)], sites)
 
 
 def construire(v):
     print("→", v["id"])
     debut = dt.date.fromisoformat(v.get("debut", S.DEBUT))
-    base = v.get("depart", S.DEPART)
+    base = S.DEPART
     precedent = base
     jour = debut
     etapes = []
@@ -135,17 +135,15 @@ def construire(v):
 
     campings = sum(e["camping"]["prix"] * e["nuits"] for e in v["etapes"])
     km_budget = total_km + S.KM_SUR_PLACE
-    conso = v.get("conso", S.CONSO_L_100)
+    conso = S.CONSO_L_100
     carburant = km_budget * conso / 100 * v["carburant_prix"]
     repas = S.REPAS_PAR_JOUR * S.JOURS
     budget = [
         {"poste": "Repas", "montant": repas, "hyp": f"{S.REPAS_PAR_JOUR} € par jour, {S.JOURS} jours, cuisinés au camping"},
-        {"poste": "Campings", "montant": campings, "hyp": v.get("campings_txt", "21 nuits, prix pour 3 personnes + le Trafic")},
+        {"poste": "Campings", "montant": campings, "hyp": "21 nuits, prix pour 3 personnes + le Trafic"},
         {"poste": "Carburant", "montant": carburant, "hyp": f"{round(km_budget):,} km (dont {S.KM_SUR_PLACE} km de balades), {conso} L/100 km, {v['carburant_prix']:.2f} €/L".replace(",", " ").replace(".", ",")},
         {"poste": "Péages et vignettes", "montant": v["peages"], "hyp": v["peages_txt"]},
     ]
-    if v.get("transport"):
-        budget.insert(0, v["transport"])
     if v["ferry"]:
         budget.append({"poste": "Traversée", "montant": v["ferry"], "hyp": v.get("ferry_txt", "")})
     budget.append({"poste": "Activités", "montant": v["activites"], "hyp": "Provision (entrées, remontées, bateaux…)"})
@@ -172,7 +170,7 @@ def construire(v):
     nb_estimes = sum(1 for e in v["etapes"] if e["camping"].get("estime"))
 
     out = {k: v[k] for k in ("id", "nom", "emoji", "couleur", "pays", "accroche", "plus", "moins", "chaleur", "chaleur_txt", "mots", "infos", "a_verifier")}
-    out.update({"mode": v.get("mode", "trafic"), "base": base, "depart_txt": date_fr(debut)})
+    out.update({"base": base, "depart_txt": date_fr(debut)})
     out["infos"] = {**v["infos"], **S.INFOS_COMMUNES}
     out.update({
         "etapes": etapes, "retour": retour, "budget": budget, "total": total,

@@ -28,6 +28,10 @@ EXCLURE = re.compile(
     r"buses|autobus|postauto|postbus|ferry|fähre|traghetto|aircraft|airplane|avion|flugzeug|helicop)",
     re.I,
 )
+# Photos Commons écartées à la main (début du nom)
+REFUS_COMMONS = ("Notre-Dame de Paris", "Chapelle Notre-Dame-des-Vernettes - ca", "Boloria pales", "Roof - panoramio", "A13 Autobahnbrücke",
+                 "Splügen Haus von Schorsch", "Kalk-Brennofen", "Buffalora1", "Milestone", "Auf dem Ballband", "2018.06.23.-0",
+                 "Lac d Onoz", "Lac d'Onoz", "Charchilla - Entrée", "Charchilla - Place", "RD 87 arrivant")
 BONUS = re.compile(r"(lac|lake|see|lago|glacier|gletscher|ghiacciaio|panorama|vue|view|blick|vista|"
                    r"valley|vallée|tal\b|valle|cascade|waterfall|wasserfall|cascata|mont|berg|monte|"
                    r"village|dorf|paese|gorge|schlucht|forra|beach|plage|strand|playa|castle|château|"

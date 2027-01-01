@@ -2,9 +2,7 @@
 # Prix camping = par nuit, pour 1 adulte + 2 enfants + le Trafic (+ électricité si dispo), en août.
 # "estime": True = prix non trouvé ou calculé à partir d'un tarif partiel : à confirmer.
 
-import copy
-
-PUBLIES = ["italie", "italie-avion"]  # les deux options publiées ; les autres voyages restent ici pour mémoire
+PUBLIES = ["traversee"]  # le voyage retenu ; les autres restent ici pour mémoire
 
 DEPART = {"nom": "Nantes", "lat": 47.218, "lon": -1.553}
 DEBUT = "2027-08-08"
@@ -689,69 +687,94 @@ VOYAGES = [
 },
 ]
 
-# ---------------------------------------------------------------- DOLOMITES, OPTION AVION
-# Boucle au départ de Venise : les étapes des Dolomites de "italie", sans l'Engadine ni le Jura, avec San Martino di Castrozza et Venise en plus.
-def _option_avion():
-    v = copy.deepcopy(next(x for x in VOYAGES if x["id"] == "italie"))
-    par_nom = {e["nom"]: e for e in v["etapes"]}
-
-    def etape(nom, route=None, **plus):
-        e = par_nom[nom]
-        if route:
-            e["route"] = route
-            e.pop("cols", None)
-            e.pop("via", None)
-        e.update(plus)
-        return e
-
-    v["etapes"] = [
-        etape("Cortina d'Ampezzo", "Autoroute A27 vers Belluno, puis la vallée du Piave : on est dans les Dolomites le jour même."),
-        etape("Dobbiaco"),
-        etape("San Cassiano (Alta Badia)", "Par Brunico, puis on remonte tout le val Badia.", nuits=3, via=[{"lat": 46.6815, "lon": 11.8975}]),
-        etape("Chiusa (val di Funes)", "Par le col de Gardena, puis on descend tout le val Gardena.", cols=[{"nom": "Col de Gardena (2 121 m)", "lat": 46.5497, "lon": 11.8085}]),
-        etape("Siusi (Alpe di Siusi)", "Courte étape : on monte sur le plateau par Castelrotto."),
-        etape("Canazei (val di Fassa)", "Par le lac de Carezza, vert émeraude au pied du Latemar, et le col de Costalunga.", nuits=3, via=[{"lat": 46.4095, "lon": 11.5750}],
-              faire=[{"txt": "Sentier du Viel del Pan, face au glacier de la Marmolada"}, {"txt": "Le col de Pordoi et le téléphérique du Sass Pordoi, la « terrasse des Dolomites »"}]),
-        {"nom": "San Martino di Castrozza", "pays": "IT", "lat": 46.2600, "lon": 11.7990, "nuits": 2,
-         "camping": {"nom": "Camping Sass Maor", "url": "https://www.dolomiti.it/it/san-martino-di-castrozza/campeggi/camping-sass-maor", "alt": 1450, "prix": 45, "estime": True},
-         "cadre": "Au pied des Pale di San Martino, un mur de roche claire qui devient rose le soir.",
-         "route": "Par Predazzo et le col de Rolle, face au Cimon della Pala.",
-         "cols": [{"nom": "Col de Rolle (1 984 m)", "lat": 46.2975, "lon": 11.7870}],
-         "faire": [{"txt": "Télécabine puis téléphérique de la Rosetta jusqu'au grand plateau de pierre des Pale, comme sur la Lune"}, {"txt": "Le val Venegia, balade facile au bord du torrent, face aux Pale"}]},
-        {"nom": "Venise (Fusina)", "pays": "IT", "lat": 45.4195, "lon": 12.2560, "nuits": 2,
-         "camping": {"nom": "Camping Fusina", "url": None, "alt": 2, "prix": 45, "estime": True},
-         "cadre": "Au bord de la lagune, face à Venise. Chaud et humide en août.",
-         "route": "Par Feltre, on redescend des Dolomites vers la mer.",
-         "faire": [{"txt": "Venise en bateau depuis le camping : place Saint-Marc, Rialto et se perdre dans les ruelles"}, {"txt": "L'île de Burano et ses maisons de toutes les couleurs"}]},
-    ]
-    v.update({
-        "id": "italie-avion", "nom": "Dolomites et Venise", "mode": "avion", "debut": "2027-08-06", "grands": [],
-        "accroche": "Deux heures de vol jusqu'à Venise, une voiture de location, et on dort le soir même à Cortina. Ensuite, une grande boucle rien que dans les Dolomites : les Tre Cime, l'Alpe di Siusi, la Marmolada et les Pale di San Martino. On finit par deux jours à Venise.",
-        "plus": ["Dans les Dolomites dès le premier soir", "Aucune grosse journée de route", "Une vraie boucle : 19 nuits dans les Dolomites, sans refaire deux fois la même route", "Plus de temps sur place : 3 nuits à San Cassiano et à Canazei", "Deux jours à Venise pour finir"],
-        "moins": ["Nettement plus cher", "Pas le Trafic : il faut une tente et le matériel de camping dans les bagages (ou des tentes et bungalows à louer sur place)", "Pas d'Engadine : ni parc national suisse, ni clocher dans le lac de Resia", "Dates imposées par les vols, et bagages limités"],
-        "chaleur_txt": "Frais en montagne : 18 à 25 °C le jour, 5 à 10 °C la nuit, sous la tente. Chaud à Venise : 28 à 32 °C.",
-        "depart": {"nom": "Aéroport de Venise", "lat": 45.5033, "lon": 12.3400},
-        "transport": {"poste": "Avion et location de voiture", "montant": 1400, "hyp": "Vol aller-retour Nantes-Venise avec Volotea pour 3 et voiture de location, montant relevé par Yoann"},
-        "conso": 6.5, "carburant_prix": 1.85, "peages": 35,
-        "peages_txt": "Un peu d'autoroute italienne : Venise-Belluno à l'aller, et la fin du retour vers Venise. Aucune vignette. Estimation.",
-        "campings_txt": "21 nuits, mêmes prix que pour le Trafic : à confirmer pour une tente et une voiture",
-        "a_verifier": [
-            "Vols Nantes-Venise du vendredi 6 au vendredi 27 août : vérifier les horaires, pour arriver à Cortina (1 h 50 de route) avant la fermeture de l'accueil du camping.",
-            "Les 1 400 € : vérifier qu'ils comprennent les bagages en soute, l'assurance de la voiture et un siège ou rehausseur pour l'enfant de 9 ans.",
-            "Location : une carte de crédit est souvent exigée pour la caution.",
-            "Pas compté dans le budget : le matériel de camping à acheter, et le parking ou le trajet jusqu'à l'aéroport de Nantes.",
-            "San Martino di Castrozza (Camping Sass Maor) : ouverture et tarif d'août 2027 à demander, rien trouvé en ligne.",
-        ] + [x for x in v["a_verifier"] if not x.startswith(("Retour en 2 jours", "Zernez"))],
-    })
-    v["infos"]["conduite"] = "Voiture de location : vérifier l'état au départ et garder les photos. Cols des Dolomites : beaucoup de motos et de vélos, rouler doucement. Route des Tre Cime : péage d'environ 40 € par véhicule. Lac de Braies : accès en voiture réglementé en été (réservation de parking ou navette)."
-    v["infos"]["monnaie"] = "Euro partout. Carte bancaire acceptée presque partout."
-    v["infos"]["telephone"] = "Union européenne : forfait français utilisable sans frais en plus."
-    v["mots"].update({"langue": "Italien, allemand et ladin dans les Dolomites, italien à Venise", "bonjour": "Buongiorno / Grüß Gott / Bun dé ! (ladin)", "merci": "Grazie / Danke / Dilan"})
-    v["pays"] = ["Italie"]
-    return v
-
-
-VOYAGES.append(_option_avion())
+# ---------------------------------------------------------------- GRANDE TRAVERSÉE DES ALPES (le voyage retenu)
+VOYAGES.append({
+    "id": "traversee", "nom": "La grande traversée des Alpes", "emoji": "🏔️", "couleur": "#c2255c",
+    "pays": ["France", "Italie", "Suisse", "Autriche", "Allemagne"],
+    "accroche": "On traverse les Alpes dans toute leur longueur, de col en col et de vallée cachée en vallée cachée : la Vanoise, le Valais, les Grisons, puis un coin tranquille des Dolomites. Au retour, le château de Neuschwanstein et un lac du Jura avec des toboggans.",
+    "plus": ["Montagne presque tout du long : on ne passe jamais par la plaine du Pô",
+             "Des vallées calmes, même au 15 août : Binntal, val Müstair, val di Zoldo, Antholz",
+             "Piscine et toboggans à l'aller (Ambert) et au retour (Jura)",
+             "Six étapes de suite au frais, entre 1 270 et 1 520 m",
+             "Neuf cols, dont le Grand-Saint-Bernard, la Furka et le Giau"],
+    "moins": ["Beaucoup de route : plus de 3 000 km, avec de longues journées de cols",
+              "Le dernier jour est le plus long",
+              "On ne voit ni les Tre Cime ni l'Alpe di Siusi, sauf en excursion depuis Antholz pour les Tre Cime",
+              "Neuschwanstein est très fréquenté en août"],
+    "chaleur": 1, "chaleur_txt": "Frais en montagne : 18 à 25 °C le jour, 5 à 10 °C la nuit. Plus chaud à Ambert et dans le Jura. Orages fréquents l'après-midi.",
+    "carburant_prix": 1.9, "peages": 225, "ferry": 0, "activites": 280, "grands": [0, 1, 2, 7, 8, 9],
+    "peages_txt": "Autoroutes françaises à l'aller et au retour (~150 €), vignette suisse (~43 €), vignette autrichienne 10 jours (~13 €), Brenner (~15 €). Cols gratuits. Estimation.",
+    "mots": {"langue": "Français, allemand, italien, un peu de romanche (val Müstair) et de ladin (Dolomites)", "bonjour": "Grüezi / Allegra ! / Buongiorno / Grüß Gott", "merci": "Danke / Grazia / Grazie", "glace": "Un gelato, per favore / Ein Eis, bitte"},
+    "infos": {
+        "papiers": "Carte d'identité valide pour les 3.",
+        "monnaie": "Franc suisse (CHF) pour les 6 nuits en Suisse : 1 CHF ≈ 1,07 €. Euro ailleurs. Prévoir un peu d'espèces pour les petits campings.",
+        "conduite": "Vignette suisse et vignette autrichienne obligatoires sur les autoroutes. Vérifier la veille que les cols sont ouverts. En descente, utiliser le frein moteur. Partir tôt : moins de motos et pas d'orage.",
+        "telephone": "Union européenne : forfait français utilisable sans frais en plus. Pas en Suisse : vérifier son forfait avant de partir.",
+    },
+    "a_verifier": [
+        "Trélachaume (Jura) : le site de Cap'Fun annonce des emplacements de camping, mais aucun prix trouvé. Demander le tarif et s'ils acceptent 2 nuits un week-end d'août (03 84 42 03 26). Les Fuvettes, l'ancien choix, ne proposent que des mobil-homes.",
+        "Ambert : réservations ouvertes à partir du 15 janvier 2027. Vérifier les horaires et le prix de la piscine et du toboggan, à côté du camping.",
+        "Neuschwanstein : visite guidée seulement, billets à heure fixe à réserver en ligne longtemps à l'avance. Gratuit pour les moins de 18 ans.",
+        "Schwangau et Peisey-Nancroix : pas de tarif d'août trouvé, prix estimés.",
+        "Binn : le tarif affiché par le camping date de 2021.",
+        "Santa Maria : tarif 2025. Antholz, Ambert et Palafavera : tarifs 2026.",
+        "Cols : se renseigner sur les travaux et fermetures d'août 2027 (Petit-Saint-Bernard, Grand-Saint-Bernard, Furka, Albula, Giau).",
+        "Peisey → Binn : deux grands cols dans la journée. Partir tôt.",
+    ],
+    "etapes": [
+        {"nom": "Ambert (Livradois-Forez)", "pays": "FR", "lat": 45.5407, "lon": 3.7297, "nuits": 2,
+         "camping": {"nom": "Camping Les Trois Chênes", "url": "https://www.camping-ambert.com/tarifs/", "alt": 530, "prix": 33, "note": "Tarif 2026 : 6 € par personne, 5 € l'emplacement, 3 € le véhicule, 6 € l'électricité"},
+         "cadre": "Au bord de la Dore, au cœur du parc du Livradois-Forez. Piscine chauffée et toboggan aquatique.",
+         "route": "Première grosse journée, par Angers, Tours, Bourges et Clermont-Ferrand.",
+         "faire": [{"txt": "Le moulin Richard-de-Bas : on y fabrique du papier à la main, comme au Moyen Âge"}, {"txt": "Les Hautes-Chaumes du Forez : landes, vent et jasseries, les vieilles fermes où l'on fait la fourme"}]},
+        {"nom": "Peisey-Nancroix (Vanoise)", "pays": "FR", "lat": 45.5303, "lon": 6.7761, "nuits": 3,
+         "camping": {"nom": "Camping Les Lanchettes", "url": "https://www.campinglanchettes.com/emplacements-camping", "alt": 1460, "prix": 32, "estime": True, "note": "À partir de 23 € la nuit"},
+         "cadre": "Au fond d'une vallée en cul-de-sac, à la porte du parc national de la Vanoise, sous le mont Pourri.",
+         "route": "Par les monts du Forez, Lyon, Chambéry et la Tarentaise.",
+         "faire": [{"txt": "Le vallon de Rosuel : cascades, marmottes et bouquetins, sans reprendre la voiture"}, {"txt": "Les vestiges des anciennes mines d'argent et de plomb"}, {"txt": "La chapelle baroque des Vernettes, seule dans l'alpage"}]},
+        {"nom": "Binn (Binntal)", "pays": "CH", "lat": 46.3698, "lon": 8.2043, "nuits": 3,
+         "camping": {"nom": "Camping Giessen", "url": "https://www.camping-giessen.ch/Preise/", "alt": 1475, "prix": 36, "estime": True, "note": "Environ 33 CHF selon la grille de 2021"},
+         "cadre": "Une vallée cachée au bout d'un tunnel, avec un vieux pont de pierre et des chalets de mélèze noirci. On y est au calme pour le 15 août.",
+         "route": "Une journée de grands cols : on passe en vallée d'Aoste par le Petit-Saint-Bernard, puis en Suisse par le Grand-Saint-Bernard, le pays des célèbres chiens.",
+         "cols": [{"nom": "Petit-Saint-Bernard (2 188 m)", "lat": 45.6801, "lon": 6.8838}, {"nom": "Grand-Saint-Bernard (2 469 m)", "lat": 45.8689, "lon": 7.1706}],
+         "faire": [{"txt": "Chercher des cristaux : le Binntal est célèbre dans le monde entier pour ses minéraux rares"}, {"txt": "Le sentier des gorges de Twingi"}, {"txt": "Balade le long de la rivière jusqu'au hameau de Heiligkreuz"}]},
+        {"nom": "Splügen (Grisons)", "pays": "CH", "lat": 46.5488, "lon": 9.3136, "nuits": 1,
+         "camping": {"nom": "Camping Splügen", "url": "https://www.graubuenden.ch/de/beherbergung/camping-spluegen", "alt": 1465, "prix": 68, "note": "Tarif été 2027 : 55 CHF à deux, 9 CHF la troisième personne"},
+         "cadre": "Un village de muletiers aux grandes maisons de pierre et de bois, au bord du jeune Rhin.",
+         "route": "Le glacier du Rhône au col de la Furka, puis l'Oberalp, où naît le Rhin.",
+         "cols": [{"nom": "Col de la Furka (2 429 m)", "lat": 46.5726, "lon": 8.4153}, {"nom": "Col de l'Oberalp (2 044 m)", "lat": 46.6594, "lon": 8.6711}],
+         "faire": [{"txt": "Les gorges de la Viamala : 300 m de profondeur et un escalier pour descendre tout en bas"}]},
+        {"nom": "Santa Maria (val Müstair)", "pays": "CH", "lat": 46.5966, "lon": 10.4256, "nuits": 2,
+         "camping": {"nom": "Camping Pè da Munt", "url": "https://campingstamaria.ch/preise/", "alt": 1440, "prix": 50, "note": "Tarif 2025 : 47 CHF, électricité et taxes comprises"},
+         "cadre": "La vallée la plus à l'est de la Suisse, loin de tout, où l'on parle romanche. Camping juste au-dessus du village.",
+         "route": "Le col de l'Albula et ses viaducs de train, puis on traverse le parc national suisse par le col de l'Ofen.",
+         "cols": [{"nom": "Col de l'Albula (2 312 m)", "lat": 46.5828, "lon": 9.8380}, {"nom": "Col de l'Ofen (2 149 m)", "lat": 46.6397, "lon": 10.2925}],
+         "faire": [{"txt": "Le parc national suisse : marmottes, cerfs et gypaètes sur le sentier de Margunet, avec les jumelles"}, {"txt": "Le couvent Saint-Jean de Müstair et ses fresques de plus de 1 000 ans (patrimoine mondial)"}]},
+        {"nom": "Palafavera (val di Zoldo)", "pays": "IT", "lat": 46.4014, "lon": 12.1035, "nuits": 3,
+         "camping": {"nom": "Camping Palafavera", "url": "http://www.campingpalafavera.com/", "alt": 1520, "prix": 44, "note": "Tarif 2026 : 10,50 € par personne, 12 € le fourgon avec électricité"},
+         "cadre": "Les Dolomites sans la foule : une clairière entre deux géants, le Pelmo et la Civetta.",
+         "route": "Merano, Bolzano, le lac de Carezza, puis le col de Fedaia au pied du glacier de la Marmolada.",
+         "via": [{"lat": 46.4095, "lon": 11.5750}],
+         "cols": [{"nom": "Col de Fedaia (2 057 m)", "lat": 46.4585, "lon": 11.8650}, {"nom": "Forcella Staulanza (1 766 m)", "lat": 46.4220, "lon": 12.1050}],
+         "faire": [{"txt": "Les empreintes de dinosaures sur un rocher au pied du Pelmo"}, {"txt": "Le lac Coldai, turquoise, sous la paroi de la Civetta (belle montée)"}, {"txt": "Une glace au pays des marchands de glaces : beaucoup de fabricants de gelato d'Europe viennent du val di Zoldo"}]},
+        {"nom": "Antholz / Anterselva", "pays": "IT", "lat": 46.8646, "lon": 12.1100, "nuits": 3,
+         "camping": {"nom": "Camping Antholz", "url": "https://www.camping-antholz.it/de/lets-camp/preisliste", "alt": 1270, "prix": 58, "note": "Tarif été 2026 : 17 € adulte, 12,50 € et 9 € enfants, 14 € l'emplacement. Électricité au compteur"},
+         "cadre": "Une vallée verte et tranquille du Tyrol du Sud, qui finit sur un grand lac au pied de sommets de 3 400 m.",
+         "route": "Par le col de Giau, l'un des plus beaux des Dolomites, puis Cortina.",
+         "cols": [{"nom": "Col de Giau (2 236 m)", "lat": 46.4827, "lon": 12.0530}],
+         "faire": [{"txt": "Le tour du lac d'Anterselva, à 1 640 m, dans la forêt"}, {"txt": "Le stade de biathlon des Jeux olympiques de 2026"}, {"txt": "En excursion, tôt le matin : les Tre Cime ou le lac de Braies"}]},
+        {"nom": "Schwangau (Neuschwanstein)", "pays": "DE", "lat": 47.5974, "lon": 10.7373, "nuits": 2,
+         "camping": {"nom": "Camping Brunnen", "url": "https://www.camping-brunnen.de/camping/stellplaetze", "alt": 790, "prix": 55, "estime": True},
+         "cadre": "Au bord du lac Forggensee, avec vue sur le château de Neuschwanstein.",
+         "route": "Le Brenner, Innsbruck, puis le Tyrol.",
+         "faire": [{"txt": "Neuschwanstein, le château de conte de fées de Louis II, et le pont Marie au-dessus de la gorge"}, {"txt": "Baignade dans l'Alpsee, sous le château jaune de Hohenschwangau"}]},
+        {"nom": "Maisod (lac de Vouglans)", "pays": "FR", "lat": 46.4694, "lon": 5.6885, "nuits": 2,
+         "camping": {"nom": "Cap'Fun Trélachaume", "url": "https://www.capfun.com/camping-france-franche_comte-trelachaume-FR.html", "alt": 500, "prix": 45, "estime": True},
+         "cadre": "Au-dessus d'un grand lac turquoise du Jura. Piscine chauffée, toboggans et animations.",
+         "route": "Longue journée : le lac de Constance, Zurich, Berne et Lausanne.",
+         "faire": [{"txt": "Toboggans, piste de pumptrack et baignade dans le lac"}, {"txt": "Les cascades du Hérisson"}]},
+    ],
+})
 
 # Sites phares à illustrer en priorité (recherche de photos par mots-clés sur Wikimedia Commons)
 PHOTOS_Q = {
@@ -814,8 +837,12 @@ PHOTOS_Q = {
  "Bad Schandau (Suisse saxonne)": ["Bastei", "Königstein Fortress", "Saxon Switzerland National Park"],
  "Sarrebruck": ["Saarschleife"],
  # Italie
- "San Martino di Castrozza": ["Pale di San Martino", "Cimon della Pala", "Passo Rolle"],
- "Venise (Fusina)": ["Piazza San Marco", "Burano", "Canal Grande"],
+ "Peisey-Nancroix (Vanoise)": ["Mont Pourri", "Peisey-Nancroix", "Notre-Dame des Vernettes"],
+ "Splügen (Grisons)": ["Splügen GR", "Viamala"],
+ "Santa Maria (val Müstair)": ["Val Müstair", "Kloster St. Johann Müstair", "Ofenpass"],
+ "Palafavera (val di Zoldo)": ["Monte Pelmo", "Monte Civetta", "Lago Coldai"],
+ "Antholz / Anterselva": ["Antholzer See", "Lago di Anterselva", "Antholzertal"],
+ "Maisod (lac de Vouglans)": ["Lac de Vouglans", "Cascades du Hérisson"],
  "Canazei (val di Fassa)": ["Lago di Carezza", "Marmolada", "Val di Fassa"],
  "Malbuisson (lac Saint-Point)": ["Lac de Saint-Point"],
  "Zernez (Engadine)": ["Swiss National Park", "Guarda Engadin"],

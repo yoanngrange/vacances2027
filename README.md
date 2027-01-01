@@ -1,6 +1,6 @@
 # Vacances 2027
 
-Site statique (non responsive, prévu pour un écran de 1 280 px et plus) d'une seule page qui présente le voyage de l'été 2027, en deux options : « Engadine et Dolomites » en Trafic, ou « Dolomites et Venise » en avion : carte, jour par jour, budget et infos pratiques.
+Site statique (non responsive, prévu pour un écran de 1 280 px et plus) d'une seule page qui présente le voyage de l'été 2027, « La grande traversée des Alpes » en Trafic : carte, jour par jour, budget et infos pratiques.
 
 ## Ouvrir le site
 
@@ -11,7 +11,7 @@ Ou : `python3 -m http.server 8790` puis http://127.0.0.1:8790/
 
 1. Changer les données dans `tools/voyages_src.py` (étapes, campings, prix, textes).
 2. Lancer `python3 tools/build.py` : calcule les trajets réels avec OSRM, les dates et les budgets, et réécrit `data/voyages.js`.
-   Seuls les voyages listés dans `PUBLIES` (les options Trafic et avion) sont publiés ; les autres restent dans le fichier source.
+   Seul le voyage listé dans `PUBLIES` est publié ; les autres restent dans le fichier source.
    Les trajets sont mis en cache dans `tools/cache/` ; `--refresh` force le recalcul.
 
 Les prix marqués `"estime": True` n'ont pas été trouvés tels quels : à confirmer auprès des campings.
