@@ -1,7 +1,7 @@
 // Fonctions utilisées par js/voyage.js.
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
-const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
+const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", AT: "🇦🇹", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
 const euros = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
 const km = (n) => Math.round(n).toLocaleString("fr-FR") + " km";
 const duree = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")}`;

@@ -31,7 +31,8 @@ EXCLURE = re.compile(
 # Photos Commons écartées à la main (début du nom)
 REFUS_COMMONS = ("Notre-Dame de Paris", "Chapelle Notre-Dame-des-Vernettes - ca", "Boloria pales", "Roof - panoramio", "A13 Autobahnbrücke",
                  "Splügen Haus von Schorsch", "Kalk-Brennofen", "Buffalora1", "Milestone", "Auf dem Ballband", "2018.06.23.-0",
-                 "Lac d Onoz", "Lac d'Onoz", "Charchilla - Entrée", "Charchilla - Place", "RD 87 arrivant")
+                 "Lac d Onoz", "Lac d'Onoz", "Charchilla - Entrée", "Charchilla - Place", "RD 87 arrivant",
+                 "Ortler 1891", "Ortler-Vorgipfel", "2014 12 04 288", "2014 08 08 001", "Stilfser Joch Pass", "Aiguille Verte - North face")
 BONUS = re.compile(r"(lac|lake|see|lago|glacier|gletscher|ghiacciaio|panorama|vue|view|blick|vista|"
                    r"valley|vallée|tal\b|valle|cascade|waterfall|wasserfall|cascata|mont|berg|monte|"
                    r"village|dorf|paese|gorge|schlucht|forra|beach|plage|strand|playa|castle|château|"
