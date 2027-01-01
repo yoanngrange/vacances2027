@@ -18,6 +18,7 @@ UA = {"User-Agent": "photo-client/1.0"}
 SEUIL, CIBLE = 8, 10  # on complète sous 8 photos, jusqu'à 10
 # Photos écartées à la main (identifiants Flickr)
 REFUS = set("""
+5465030890 2965907724 20567046468 53181398997 708868969 8141034230 4098241737 16117371001 317709193 53182434720 2965860268
 20705259534 10652686026 10652875453 32912258584 31396668370 20567052808 53182491988 15056397425
 11434374775 23639453635 20842525508 28142599393
 5976844838 35029593573
@@ -94,7 +95,7 @@ def completer(photos, requetes):
                 continue
             if p["foreign_landing_url"].rstrip("/").split("/")[-1] in REFUS or not p["url"].endswith("_b.jpg"):
                 continue
-            if EXCLURE.search(titre) or EXCLURE.search(tags) or HORS_SUJET.search(titre + " " + tags) or not all(m in _plat(titre + tags) for m in mots):
+            if EXCLURE.search(titre) or EXCLURE.search(tags) or HORS_SUJET.search(titre + " " + tags) or "New Year" in titre or "Archiv " in titre or not all(m in _plat(titre + tags) for m in mots):
                 continue
             bons.append((-(3 if BONUS.search(titre + " " + tags) else 0) + rang / 10, p))
         listes.append([p for _, p in sorted(bons, key=lambda x: x[0])])
