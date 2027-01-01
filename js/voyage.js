@@ -5,6 +5,7 @@ document.title = `${v.nom} : Été 2027`;
 document.documentElement.style.setProperty("--theme", v.couleur);
 
 const s = v.stats;
+const memeLieu = v.base.nom === v.fin.nom;
 const grand = new Set(v.grands_jours);
 
 function lienCamping(c) {
@@ -22,11 +23,11 @@ function lienCamping(c) {
 }
 
 function trajet(i, kmv, min, cols) {
-  const long = !grand.has(i) && kmv > 150;
+  const long = !grand.has(i) && kmv > v.limite_km;
   const colsTxt = cols && cols.length ? ` · par ${cols.map((c) => "⛰️ " + esc(c.nom)).join(", ")}` : "";
   const jour = grand.has(i) ? " · <b>grosse journée de route</b>" : "";
   return `<div class="trajet">🚐 <b>${km(kmv)}</b>, environ ${duree(min)} de route${colsTxt}${jour}
-    ${long ? ' · <span class="alerte">plus de 150 km</span>' : ""}</div>`;
+    ${long ? ' · <span class="alerte">plus de ${v.limite_km} km</span>' : ""}</div>`;
 }
 
 // Photo du bandeau : la meilleure photo d'une étape du milieu du voyage
@@ -125,10 +126,10 @@ document.getElementById("app").innerHTML = `
 
     <h2 id="jours"><span class="emoji">📅</span>Jour par jour</h2>
     <div class="frise">
-      <div class="maison-ligne"><div class="rond">🏠</div>Départ de Nantes, tôt le matin · ${esc(v.depart_txt)}</div>
+      <div class="maison-ligne"><div class="rond">${memeLieu ? "🏠" : "🚩"}</div>Départ : ${esc(v.base.nom)}, tôt le matin · ${esc(v.depart_txt)}</div>
       ${etapesHtml}
       ${trajet(v.etapes.length, v.retour.km, v.retour.min, [])}
-      <div class="maison-ligne"><div class="rond">🏠</div>Retour à Nantes · ${esc(v.retour.date_txt)}</div>
+      <div class="maison-ligne"><div class="rond">🏠</div>${memeLieu ? "Retour" : "Arrivée"} à ${esc(v.fin.nom)} · ${esc(v.retour.date_txt)}</div>
     </div>
 
     <h2 id="budget"><span class="emoji">💶</span>Le budget</h2>
@@ -149,7 +150,8 @@ const icone = (html, cls = "") => {
   const w = String(html).length > 2 && !cls ? 22 + 8 * String(html).length : 30;
   return L.divIcon({ className: "", html: `<div class="num-marqueur ${cls}" style="background:${v.couleur};width:${w}px;border-radius:15px">${html}</div>`, iconSize: [w, 30], iconAnchor: [w / 2, 15] });
 };
-L.marker([v.base.lat, v.base.lon], { icon: icone("🏠", "maison") }).addTo(carte).bindTooltip(`${v.base.nom} : départ et retour`);
+L.marker([v.base.lat, v.base.lon], { icon: icone(memeLieu ? "🏠" : "🚩", "maison") }).addTo(carte).bindTooltip(`${v.base.nom} : ${memeLieu ? "départ et retour" : "départ"}`);
+if (!memeLieu) L.marker([v.fin.lat, v.fin.lon], { icon: icone("🏠", "maison") }).addTo(carte).bindTooltip(`${v.fin.nom} : arrivée`);
 const dejaCols = new Set();
 v.etapes.forEach((e) => {
   e.cols.forEach((c) => {

@@ -1,7 +1,7 @@
 // Fonctions utilisées par js/voyage.js.
 const V = window.VACANCES;
 const BUDGET_MAX = 2500;
-const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", AT: "🇦🇹", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
+const DRAPEAUX = { FR: "🇫🇷", CH: "🇨🇭", IT: "🇮🇹", ES: "🇪🇸", PT: "🇵🇹", GB: "🇬🇧", NL: "🇳🇱", BE: "🇧🇪", DE: "🇩🇪", AT: "🇦🇹", DK: "🇩🇰", SK: "🇸🇰", CZ: "🇨🇿" };
 const euros = (n) => Math.round(n).toLocaleString("fr-FR") + " €";
 const km = (n) => Math.round(n).toLocaleString("fr-FR") + " km";
 const duree = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, "0")}`;
@@ -25,7 +25,7 @@ function barre() {
 }
 
 function pied(v) {
-  return `<div class="pied">Du ${esc(v.depart_txt)} au ${esc(v.retour.date_txt)} 2027, 21 nuits, au départ de Nantes. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap. Photos sous licence libre ou Creative Commons, de Wikimedia Commons et Flickr, prises près de chaque étape (auteur et licence affichés en cliquant sur une photo).
+  return `<div class="pied">Du ${esc(v.depart_txt)} au ${esc(v.retour.date_txt)} 2027, ${v.nuits} nuits, départ : ${esc(v.base.nom)}, arrivée : ${esc(v.fin.nom)}. Distances et durées calculées avec OSRM (sans pauses ni bouchons), cartes © OpenStreetMap. Photos sous licence libre ou Creative Commons, de Wikimedia Commons et Flickr, prises près de chaque étape (auteur et licence affichés en cliquant sur une photo).
   Prix trouvés en ligne fin 2026 : ceux marqués <span class="estime">estimé</span> sont à confirmer. Données générées le ${esc(V.genere)}.</div>`;
 }
 

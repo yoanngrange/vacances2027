@@ -1,6 +1,6 @@
 # Vacances 2027
 
-Site statique (non responsive, prévu pour un écran de 1 280 px et plus) d'une seule page qui présente le voyage de l'été 2027, « La grande traversée des Alpes » en Trafic : carte, jour par jour, budget et infos pratiques.
+Site statique (non responsive, prévu pour un écran de 1 280 px et plus) d'une seule page qui présente le voyage de l'été 2027, « Des Pyrénées à l'Atlantique » en Trafic (Arcizans-Dessus, nord-ouest de l'Espagne, nord du Portugal, Nantes) : carte, jour par jour, budget et infos pratiques.
 
 ## Ouvrir le site
 

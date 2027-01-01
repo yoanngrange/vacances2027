@@ -75,7 +75,7 @@ def simplifier(pts, tol=0.003):
     return [[round(p[1], 4), round(p[0], 4)] for p, g in zip(pts, garde) if g]  # -> [lat, lon]
 
 
-LANGUES = {"FR": ("fr", "en"), "CH": ("de", "fr", "en"), "IT": ("it", "en", "de"), "ES": ("es", "en"), "GB": ("en",),
+LANGUES = {"FR": ("fr", "en"), "CH": ("de", "fr", "en"), "IT": ("it", "en", "de"), "ES": ("es", "en"), "PT": ("pt", "en"), "GB": ("en",),
            "NL": ("nl", "en"), "BE": ("nl", "en"), "DE": ("de", "en"), "AT": ("de", "en"), "DK": ("da", "en"), "CZ": ("cs", "en"), "SK": ("sk", "en")}
 
 JOURS_FR = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
@@ -101,7 +101,11 @@ def photos_etape(e):
 def construire(v):
     print("→", v["id"])
     debut = dt.date.fromisoformat(v.get("debut", S.DEBUT))
-    base = S.DEPART
+    base = v.get("depart", S.DEPART)
+    fin = v.get("arrivee", base)
+    nuits = v.get("nuits", S.JOURS - 1)
+    jours = nuits + 1
+    limite = v.get("limite_km", 150)
     precedent = base
     jour = debut
     etapes = []
@@ -126,21 +130,21 @@ def construire(v):
         })
         precedent = e
         jour = depart
-    pts = [precedent] + v.get("retour_via", []) + [base]
+    pts = [precedent] + v.get("retour_via", []) + [fin]
     r = osrm(pts)
     total_km += r["km"]
     total_min += r["min"]
     retour = {"km": round(r["km"]), "min": round(r["min"]), "date": jour.isoformat(), "date_txt": date_fr(jour), "geom": simplifier(r["geom"])}
-    assert jour == debut + dt.timedelta(days=21), (v["id"], jour)
+    assert jour == debut + dt.timedelta(days=nuits), (v["id"], jour)
 
     campings = sum(e["camping"]["prix"] * e["nuits"] for e in v["etapes"])
     km_budget = total_km + S.KM_SUR_PLACE
     conso = S.CONSO_L_100
     carburant = km_budget * conso / 100 * v["carburant_prix"]
-    repas = S.REPAS_PAR_JOUR * S.JOURS
+    repas = S.REPAS_PAR_JOUR * jours
     budget = [
-        {"poste": "Repas", "montant": repas, "hyp": f"{S.REPAS_PAR_JOUR} € par jour, {S.JOURS} jours, cuisinés au camping"},
-        {"poste": "Campings", "montant": campings, "hyp": "21 nuits, prix pour 3 personnes + le Trafic"},
+        {"poste": "Repas", "montant": repas, "hyp": f"{S.REPAS_PAR_JOUR} € par jour, {jours} jours, cuisinés au camping"},
+        {"poste": "Campings", "montant": campings, "hyp": f"{nuits} nuits, prix pour 3 personnes + le Trafic"},
         {"poste": "Carburant", "montant": carburant, "hyp": f"{round(km_budget):,} km (dont {S.KM_SUR_PLACE} km de balades), {conso} L/100 km, {v['carburant_prix']:.2f} €/L".replace(",", " ").replace(".", ",")},
         {"poste": "Péages et vignettes", "montant": v["peages"], "hyp": v["peages_txt"]},
     ]
@@ -165,12 +169,12 @@ def construire(v):
         grands = {0, 1, len(jours_route) - 2, len(jours_route) - 1}
     if "grands" in v:
         grands = set(v["grands"])
-    depassements = [{"etape": (etapes[i]["nom"] if i < len(etapes) else "Retour"), "km": k} for i, k in enumerate(jours_route) if i not in grands and k > 150]
+    depassements = [{"etape": (etapes[i]["nom"] if i < len(etapes) else "Retour"), "km": k} for i, k in enumerate(jours_route) if i not in grands and k > limite]
     alts = [e["camping"]["alt"] for e in v["etapes"]]
     nb_estimes = sum(1 for e in v["etapes"] if e["camping"].get("estime"))
 
     out = {k: v[k] for k in ("id", "nom", "emoji", "couleur", "pays", "accroche", "plus", "moins", "chaleur", "chaleur_txt", "mots", "infos", "a_verifier")}
-    out.update({"base": base, "depart_txt": date_fr(debut)})
+    out.update({"base": base, "fin": fin, "nuits": nuits, "limite_km": limite, "depart_txt": date_fr(debut)})
     out["infos"] = {**v["infos"], **S.INFOS_COMMUNES}
     out.update({
         "etapes": etapes, "retour": retour, "budget": budget, "total": total,
@@ -179,7 +183,7 @@ def construire(v):
             "km_max_milieu": max([etapes[i]["km"] for i in range(len(etapes)) if i not in grands] or [0]),
             "depassements": depassements, "alt_moy": round(sum(alts) / len(alts)), "alt_max": max(alts),
             "nb_etapes": len(etapes), "nb_estimes": nb_estimes, "campings": campings,
-            "nuit_moy": round(campings / 21),
+            "nuit_moy": round(campings / nuits),
         },
         "grands_jours": sorted(grands),
     })
