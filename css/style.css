@@ -51,6 +51,15 @@ h2[id], [id] { scroll-margin-top: calc(var(--haut-barre) + 70px); }
 .sommaire a { text-decoration: none; color: var(--encre); padding: 6px 14px; border-radius: 8px; font-weight: 600; font-size: 15.5px; }
 .sommaire a:hover { background: #fff; }
 
+.bascule { margin-left: auto; display: flex; background: #fff; border: 1px solid var(--ligne); border-radius: 10px; padding: 3px; }
+.bascule a { padding: 4px 12px; }
+.bascule a.on { background: var(--theme); color: #fff; }
+.options { margin-top: 20px; table-layout: fixed; }
+.options th:first-child { width: 320px; }
+.options thead th { font-size: 19px; color: var(--encre); }
+.options thead th.choisie { color: var(--theme); }
+.options td.mieux { background: #e6f4ea; font-weight: 700; }
+
 #carte { height: 600px; border-radius: var(--rayon); border: 1px solid var(--ligne); margin-top: 20px; }
 .num-marqueur {
   width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 14px;

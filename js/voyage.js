@@ -1,7 +1,12 @@
 document.getElementById("barre").innerHTML = barre();
 
-const v = V.voyages[0];
-document.title = `${v.nom} : Été 2027`;
+// Deux options pour le même voyage : ?option=avion, sinon le Trafic
+const OPTIONS = { trafic: "🚐 En Trafic", avion: "✈️ Avion + voiture" };
+const choisie = new URLSearchParams(location.search).get("option") === "avion" ? "avion" : "trafic";
+const parMode = Object.fromEntries(V.voyages.map((x) => [x.mode, x]));
+const v = parMode[choisie];
+const avion = choisie === "avion";
+document.title = `${v.nom} ${avion ? "en avion" : "en Trafic"} : Été 2027`;
 document.documentElement.style.setProperty("--theme", v.couleur);
 
 const s = v.stats;
@@ -55,6 +60,30 @@ const etapesHtml = v.etapes.map((e, i) => `
     </div>
   </div>`).join("");
 
+// Comparatif des deux options
+const poste = (x, ...noms) => x.budget.filter((b) => noms.includes(b.poste)).reduce((t, b) => t + b.montant, 0);
+const TRANSPORT = ["Avion et location de voiture", "Carburant", "Péages et vignettes"];
+const COMPARER = [
+  ["Budget total", (x) => euros(x.total), (x) => x.total],
+  ["dont transport", (x) => euros(poste(x, ...TRANSPORT)), (x) => poste(x, ...TRANSPORT)],
+  ["dont campings", (x) => euros(poste(x, "Campings")), (x) => poste(x, "Campings")],
+  ["Kilomètres en voiture", (x) => km(x.stats.km), (x) => x.stats.km],
+  ["Heures au volant", (x) => `${x.stats.heures} h`, (x) => x.stats.heures],
+  ["Journées de plus de 400 km", (x) => [...x.etapes, x.retour].filter((e) => e.km > 400).length, (x) => [...x.etapes, x.retour].filter((e) => e.km > 400).length],
+  ["Étape la plus longue sur place", (x) => km(x.stats.km_max_milieu), (x) => x.stats.km_max_milieu],
+  ["Première nuit en montagne", (x) => (x.mode === "avion" ? "Dès le premier soir (Cortina)" : "Le deuxième soir (Zernez)")],
+  ["Les deux nuits qui changent", (x) => (x.mode === "avion" ? "Venise" : "Lac de Saint-Point (Jura), à l'aller et au retour")],
+  ["Où on dort", (x) => (x.mode === "avion" ? "Sous la tente (à emporter ou à louer)" : "Dans le Trafic")],
+];
+const comparerHtml = `<table class="options">
+  <thead><tr><th></th>${Object.entries(OPTIONS).map(([m, t]) => `<th class="${m === choisie ? "choisie" : ""}">${t}</th>`).join("")}</tr></thead>
+  <tbody>${COMPARER.map(([nom, txt, val]) => {
+    const xs = Object.keys(OPTIONS).map((m) => parMode[m]);
+    const min = val && val(xs[0]) !== val(xs[1]) ? Math.min(...xs.map(val)) : null;
+    return `<tr><th>${nom}</th>${xs.map((x) => `<td class="${min !== null && val(x) === min ? "mieux" : ""}">${txt(x)}</td>`).join("")}</tr>`;
+  }).join("")}</tbody></table>`;
+const boutons = `<div class="bascule" role="group" aria-label="Option affichée">${Object.entries(OPTIONS).map(([m, t]) => `<a href="?option=${m}" ${m === choisie ? 'class="on" aria-current="true"' : ""}>${t}</a>`).join("")}</div>`;
+
 const maxBudget = Math.max(v.total, BUDGET_MAX) * 1.08;
 const budgetHtml = `
   <div class="budget">
@@ -99,13 +128,19 @@ document.getElementById("app").innerHTML = `
     </div>
   </div>
   <nav class="sommaire"><div class="page">
+    <a href="#comparer">⚖️ Comparer</a>
     <a href="#carte-titre">🗺️ Carte</a>
     <a href="#jours">📅 Jour par jour</a>
     <a href="#budget">💶 Budget</a>
     <a href="#infos">🎒 Infos pratiques</a>
     <a href="#verifier">🔎 À vérifier</a>
+    ${boutons}
   </div></nav>
   <div class="page">
+    <h2 id="comparer"><span class="emoji">⚖️</span>Trafic ou avion ?</h2>
+    <div class="sous">En vert : le plus avantageux. Les boutons du menu changent la carte, les étapes et le budget affichés dessous.</div>
+    ${comparerHtml}
+
     <h2 id="carte-titre"><span class="emoji">🗺️</span>La carte</h2>
     <div class="sous">Clique sur un numéro pour voir l'étape. ⛰️ = col.</div>
     <div id="carte"></div>
@@ -125,10 +160,10 @@ document.getElementById("app").innerHTML = `
 
     <h2 id="jours"><span class="emoji">📅</span>Jour par jour</h2>
     <div class="frise">
-      <div class="maison-ligne"><div class="rond">🏠</div>Départ de Nantes · dimanche 8 août, tôt le matin</div>
+      <div class="maison-ligne"><div class="rond">${avion ? "✈️" : "🏠"}</div>${avion ? "Vol Nantes → Venise, puis voiture de location · dimanche 8 août" : "Départ de Nantes · dimanche 8 août, tôt le matin"}</div>
       ${etapesHtml}
       ${trajet(v.etapes.length, v.retour.km, v.retour.min, [])}
-      <div class="maison-ligne"><div class="rond">🏠</div>Retour à Nantes · ${esc(v.retour.date_txt)}</div>
+      <div class="maison-ligne"><div class="rond">${avion ? "✈️" : "🏠"}</div>${avion ? "Vol Venise → Nantes" : "Retour à Nantes"} · ${esc(v.retour.date_txt)}</div>
     </div>
 
     <h2 id="budget"><span class="emoji">💶</span>Le budget</h2>
@@ -149,7 +184,7 @@ const icone = (html, cls = "") => {
   const w = String(html).length > 2 && !cls ? 22 + 8 * String(html).length : 30;
   return L.divIcon({ className: "", html: `<div class="num-marqueur ${cls}" style="background:${v.couleur};width:${w}px;border-radius:15px">${html}</div>`, iconSize: [w, 30], iconAnchor: [w / 2, 15] });
 };
-L.marker([V.depart.lat, V.depart.lon], { icon: icone("🏠", "maison") }).addTo(carte).bindTooltip("Nantes : départ et retour");
+L.marker([v.base.lat, v.base.lon], { icon: icone(avion ? "✈️" : "🏠", "maison") }).addTo(carte).bindTooltip(`${v.base.nom} : départ et retour`);
 const dejaCols = new Set();
 v.etapes.forEach((e) => {
   e.cols.forEach((c) => {

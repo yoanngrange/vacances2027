@@ -11,7 +11,7 @@ Ou : `python3 -m http.server 8790` puis http://127.0.0.1:8790/
 
 1. Changer les données dans `tools/voyages_src.py` (étapes, campings, prix, textes).
 2. Lancer `python3 tools/build.py` : calcule les trajets réels avec OSRM, les dates et les budgets, et réécrit `data/voyages.js`.
-   Seul le voyage désigné par `VOYAGE_RETENU` est publié ; les autres restent dans le fichier source.
+   Seuls les voyages listés dans `PUBLIES` (les options Trafic et avion) sont publiés ; les autres restent dans le fichier source.
    Les trajets sont mis en cache dans `tools/cache/` ; `--refresh` force le recalcul.
 
 Les prix marqués `"estime": True` n'ont pas été trouvés tels quels : à confirmer auprès des campings.

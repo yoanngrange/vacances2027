@@ -101,7 +101,8 @@ def photos_etape(e):
 def construire(v):
     print("→", v["id"])
     debut = dt.date.fromisoformat(S.DEBUT)
-    precedent = S.DEPART
+    base = v.get("depart", S.DEPART)
+    precedent = base
     jour = debut
     etapes = []
     total_km = total_min = 0
@@ -125,7 +126,7 @@ def construire(v):
         })
         precedent = e
         jour = depart
-    pts = [precedent] + v.get("retour_via", []) + [S.DEPART]
+    pts = [precedent] + v.get("retour_via", []) + [base]
     r = osrm(pts)
     total_km += r["km"]
     total_min += r["min"]
@@ -134,14 +135,17 @@ def construire(v):
 
     campings = sum(e["camping"]["prix"] * e["nuits"] for e in v["etapes"])
     km_budget = total_km + S.KM_SUR_PLACE
-    carburant = km_budget * S.CONSO_L_100 / 100 * v["carburant_prix"]
+    conso = v.get("conso", S.CONSO_L_100)
+    carburant = km_budget * conso / 100 * v["carburant_prix"]
     repas = S.REPAS_PAR_JOUR * S.JOURS
     budget = [
         {"poste": "Repas", "montant": repas, "hyp": f"{S.REPAS_PAR_JOUR} € par jour, {S.JOURS} jours, cuisinés au camping"},
-        {"poste": "Campings", "montant": campings, "hyp": "21 nuits, prix pour 3 personnes + le Trafic"},
-        {"poste": "Carburant", "montant": carburant, "hyp": f"{round(km_budget):,} km (dont {S.KM_SUR_PLACE} km de balades), {S.CONSO_L_100} L/100 km, {v['carburant_prix']:.2f} €/L".replace(",", " ")},
+        {"poste": "Campings", "montant": campings, "hyp": v.get("campings_txt", "21 nuits, prix pour 3 personnes + le Trafic")},
+        {"poste": "Carburant", "montant": carburant, "hyp": f"{round(km_budget):,} km (dont {S.KM_SUR_PLACE} km de balades), {conso} L/100 km, {v['carburant_prix']:.2f} €/L".replace(",", " ").replace(".", ",")},
         {"poste": "Péages et vignettes", "montant": v["peages"], "hyp": v["peages_txt"]},
     ]
+    if v.get("transport"):
+        budget.insert(0, v["transport"])
     if v["ferry"]:
         budget.append({"poste": "Traversée", "montant": v["ferry"], "hyp": v.get("ferry_txt", "")})
     budget.append({"poste": "Activités", "montant": v["activites"], "hyp": "Provision (entrées, remontées, bateaux…)"})
@@ -161,11 +165,14 @@ def construire(v):
         grands = {0, 1, len(jours_route) - 2, len(jours_route) - 1}  # aller et retour en 2 jours
     if v["id"] in ("italie", "baviere"):
         grands = {0, 1, len(jours_route) - 2, len(jours_route) - 1}
+    if "grands" in v:
+        grands = set(v["grands"])
     depassements = [{"etape": (etapes[i]["nom"] if i < len(etapes) else "Retour"), "km": k} for i, k in enumerate(jours_route) if i not in grands and k > 150]
     alts = [e["camping"]["alt"] for e in v["etapes"]]
     nb_estimes = sum(1 for e in v["etapes"] if e["camping"].get("estime"))
 
     out = {k: v[k] for k in ("id", "nom", "emoji", "couleur", "pays", "accroche", "plus", "moins", "chaleur", "chaleur_txt", "mots", "infos", "a_verifier")}
+    out.update({"mode": v.get("mode", "trafic"), "base": base})
     out["infos"] = {**v["infos"], **S.INFOS_COMMUNES}
     out.update({
         "etapes": etapes, "retour": retour, "budget": budget, "total": total,
@@ -183,7 +190,7 @@ def construire(v):
 
 
 def main():
-    data = {"debut": S.DEBUT, "depart": S.DEPART, "voyages": [construire(v) for v in S.VOYAGES if v["id"] == S.VOYAGE_RETENU],
+    data = {"debut": S.DEBUT, "depart": S.DEPART, "voyages": [construire(v) for v in S.VOYAGES if v["id"] in S.PUBLIES],
             "genere": dt.date.today().isoformat()}
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
     with open(SORTIE, "w") as f:

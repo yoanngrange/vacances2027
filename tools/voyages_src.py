@@ -2,7 +2,9 @@
 # Prix camping = par nuit, pour 1 adulte + 2 enfants + le Trafic (+ électricité si dispo), en août.
 # "estime": True = prix non trouvé ou calculé à partir d'un tarif partiel : à confirmer.
 
-VOYAGE_RETENU = "italie"  # seul voyage publié ; les autres restent ici pour mémoire
+import copy
+
+PUBLIES = ["italie", "italie-avion"]  # les deux options publiées ; les autres voyages restent ici pour mémoire
 
 DEPART = {"nom": "Nantes", "lat": 47.218, "lon": -1.553}
 DEBUT = "2027-08-08"
@@ -445,7 +447,7 @@ VOYAGES = [
  "pays": ["France", "Suisse", "Autriche", "Italie"],
  "accroche": "On passe par le parc national suisse et ses marmottes, un clocher qui sort d'un lac et une ville fortifiée miniature, puis on s'installe au cœur des Dolomites : des montagnes roses qui ressemblent à des châteaux, des alpages immenses, les Tre Cime et des glaces tous les jours.",
  "plus": ["Une vraie boucle dans les Dolomites, sans revenir sur ses pas : étapes courtes (30 à 105 km)", "Campings entre 900 et 1 600 m, au frais", "Le parc national suisse, le plus ancien des Alpes", "Remontées mécaniques partout pour monter sans effort", "Trois étapes de 3 nuits : moins de rangement"],
- "moins": ["Loin : 2 jours de route à l'aller et au retour", "Campings chers en août (40-55 €)", "Très touristique autour du 15 août (Alpe di Siusi, Tre Cime, Braies)", "Quatre pays, deux monnaies"],
+ "moins": ["Loin : 2 jours de route à l'aller et au retour", "Campings chers en août (40 à 77 €)", "Très touristique autour du 15 août (Alpe di Siusi, Tre Cime, Braies)", "Quatre pays, deux monnaies"],
  "chaleur": 1, "chaleur_txt": "Frais : 18 à 25 °C le jour, 5 à 10 °C la nuit. Orages fréquents l'après-midi.",
  "carburant_prix": 1.90, "peages": 230, "ferry": 0, "activites": 280,
  "peages_txt": "Autoroutes françaises vers le Jura à l'aller et au retour (~140 €), vignette suisse (~43 €), au retour vignette autrichienne 10 jours (~13 €), péages du Brenner et de l'Arlberg (~25 €), un peu d'autoroute italienne (~10 €). Estimation.",
@@ -457,7 +459,7 @@ VOYAGES = [
   "telephone": "Union européenne : forfait français utilisable sans frais en plus (pas en Suisse).",
  },
  "a_verifier": [
-  "Aucun tarif d'août 2027 trouvé : presque tous les prix sont estimés. Les campings des Dolomites sont parmi les plus chers d'Europe en août.",
+  "Un seul tarif d'août 2027 trouvé (Siusi) : presque tous les autres prix sont estimés. Les campings des Dolomites sont parmi les plus chers d'Europe en août.",
   "Zernez (Camping Cul) : tarif calculé depuis une grille non datée (9 CHF emplacement + 14 CHF adulte + 8 CHF enfant).",
   "Val di Funes : pas de camping dans la vallée. On dort à Chiusa/Klausen (Camping Gamp), à 10 km.",
   "Camping Marmolada (Canazei) : souvent complet en août, réserver très tôt.",
@@ -481,7 +483,7 @@ VOYAGES = [
    "route": "Col de l'Ofen à travers le parc national, puis le val Müstair.",
    "faire": [{"txt": "Le clocher qui sort du lac de Resia : un village englouti sous un barrage en 1950"}, {"txt": "Le tour des remparts de Glorenza et le canal des « Waale », les vieux canaux d'irrigation qu'on longe à pied"}]},
   {"nom": "Siusi (Alpe di Siusi)", "pays": "IT", "lat": 46.525, "lon": 11.50, "nuits": 3,
-   "camping": {"nom": "Camping Seiser Alm", "url": "https://www.seiser-alm.it/it/localita/fie-allo-sciliar/hotel/camping-seiser-alm/", "alt": 850, "prix": 50, "estime": True},
+   "camping": {"nom": "Camping Seiser Alm", "url": "https://www.camping-seiseralm.com/", "alt": 850, "prix": 77, "note": "Tarif 2027 du 17/07 au 21/08 : 31 € adulte, 10 € et 7 € enfants, 25 € le plus petit emplacement, 3,50 € de taxes. Électricité en plus."},
    "cadre": "Camping 4 étoiles près du petit lac de Fiè, au pied du Sciliar. Trois nuits.",
    "route": "Par Merano et Bolzano.",
    "faire": [{"txt": "Télécabine jusqu'à l'Alpe di Siusi, le plus grand alpage d'Europe : vaches, chalets et sommets en dents de scie"}, {"txt": "Baignade au lac de Fiè"}, {"txt": "Les ruines du château de Hauenstein dans la forêt"}]},
@@ -687,6 +689,62 @@ VOYAGES = [
 },
 ]
 
+# ---------------------------------------------------------------- ENGADINE ET DOLOMITES, OPTION AVION
+# Mêmes étapes que "italie", sans les deux nuits dans le Jura (remplacées par deux nuits à Venise), dans l'ordre qui part de Venise.
+def _option_avion():
+    v = copy.deepcopy(next(x for x in VOYAGES if x["id"] == "italie"))
+    par_nom = {e["nom"]: e for e in v["etapes"]}
+
+    def etape(nom, route=None, **plus):
+        e = par_nom[nom]
+        if route:
+            e["route"] = route
+            e.pop("cols", None)
+            e.pop("via", None)
+        e.update(plus)
+        return e
+
+    v["etapes"] = [
+        etape("Cortina d'Ampezzo", "Autoroute A27 vers Belluno, puis la vallée du Piave : on est dans les Dolomites le jour même."),
+        etape("Dobbiaco"),
+        etape("Chiusa (val di Funes)", "Par le val Pusteria et Bressanone."),
+        etape("Glorenza (val Venosta)", "Par Bolzano et Merano, puis le val Venosta et ses vergers."),
+        etape("Zernez (Engadine)", "Le val Müstair, puis le col de l'Ofen à travers le parc national."),
+        etape("Siusi (Alpe di Siusi)", "On repasse par Glorenza et Merano : c'est le prix du détour par l'Engadine."),
+        etape("Canazei (val di Fassa)"),
+        etape("San Cassiano (Alta Badia)"),
+        {"nom": "Venise (Fusina)", "pays": "IT", "lat": 45.4195, "lon": 12.2560, "nuits": 2,
+         "camping": {"nom": "Camping Fusina", "url": None, "alt": 2, "prix": 45, "estime": True},
+         "cadre": "Au bord de la lagune, face à Venise. Chaud et humide en août.",
+         "route": "On redescend des Dolomites vers la mer.",
+         "faire": [{"txt": "Venise en bateau depuis le camping : place Saint-Marc, Rialto et se perdre dans les ruelles"}, {"txt": "L'île de Burano et ses maisons de toutes les couleurs"}]},
+    ]
+    v.update({
+        "id": "italie-avion", "mode": "avion", "grands": [],
+        "accroche": "Les mêmes montagnes, mais on y arrive en avion : deux heures de vol jusqu'à Venise, une voiture de location, et on dort le soir même à Cortina. On finit par deux jours à Venise.",
+        "plus": ["Dans les Dolomites dès le premier soir", "Aucune grosse journée de route", "Deux jours à Venise à la place des deux nuits d'étape dans le Jura", "Les mêmes campings et les mêmes balades"],
+        "moins": ["Nettement plus cher", "Pas le Trafic : il faut une tente et le matériel de camping dans les bagages (ou des tentes et bungalows à louer sur place)", "L'Engadine est un long détour depuis Venise, avec un retour par la même route", "Dates imposées par les vols, et bagages limités"],
+        "chaleur_txt": "Frais en montagne : 18 à 25 °C le jour, 5 à 10 °C la nuit, sous la tente. Chaud à Venise : 28 à 32 °C.",
+        "depart": {"nom": "Aéroport de Venise", "lat": 45.5033, "lon": 12.3400},
+        "transport": {"poste": "Avion et location de voiture", "montant": 1400, "hyp": "Vol aller-retour Nantes-Venise avec Volotea pour 3 et voiture de location, montant relevé par Yoann"},
+        "conso": 6.5, "carburant_prix": 1.85, "peages": 35,
+        "peages_txt": "Un peu d'autoroute italienne : Venise-Belluno à l'aller et au retour, et la vallée de l'Adige. Pas de vignette suisse : aucune autoroute en Suisse. Estimation.",
+        "campings_txt": "21 nuits, mêmes prix que pour le Trafic : à confirmer pour une tente et une voiture",
+        "a_verifier": [
+            "Vols Nantes-Venise d'août 2027 : vérifier les jours exacts. Tout décaler si le vol n'est pas le dimanche.",
+            "Les 1 400 € : vérifier qu'ils comprennent les bagages en soute, l'assurance de la voiture et un siège ou rehausseur pour l'enfant de 9 ans.",
+            "Location : demander l'autorisation d'aller en Suisse (Zernez), parfois payante ou interdite. Une carte de crédit est souvent exigée pour la caution.",
+            "Pas compté dans le budget : le matériel de camping à acheter, et le parking ou le trajet jusqu'à l'aéroport de Nantes.",
+            "Option à étudier : supprimer Zernez et Glorenza (4 nuits) pour éviter environ 320 km et rester dans les Dolomites.",
+        ] + [x for x in v["a_verifier"] if not x.startswith("Retour en 2 jours")],
+    })
+    v["infos"]["conduite"] = "Voiture de location : vérifier l'état au départ et garder les photos. Cols des Dolomites : beaucoup de motos et de vélos, rouler doucement. Route des Tre Cime : péage d'environ 40 € par véhicule. Lac de Braies : accès en voiture réglementé en été (réservation de parking ou navette)."
+    v["pays"] = ["Italie", "Suisse"]
+    return v
+
+
+VOYAGES.append(_option_avion())
+
 # Sites phares à illustrer en priorité (recherche de photos par mots-clés sur Wikimedia Commons)
 PHOTOS_Q = {
  # Alpes du Nord
@@ -748,6 +806,7 @@ PHOTOS_Q = {
  "Bad Schandau (Suisse saxonne)": ["Bastei", "Königstein Fortress", "Saxon Switzerland National Park"],
  "Sarrebruck": ["Saarschleife"],
  # Italie
+ "Venise (Fusina)": ["Piazza San Marco", "Burano", "Canal Grande"],
  "Canazei (val di Fassa)": ["Lago di Carezza", "Marmolada", "Val di Fassa"],
  "Malbuisson (lac Saint-Point)": ["Lac de Saint-Point"],
  "Zernez (Engadine)": ["Swiss National Park", "Guarda Engadin"],
